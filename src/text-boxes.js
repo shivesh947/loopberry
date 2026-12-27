@@ -5,12 +5,14 @@ let inspector=null
 const presetLabels=[
  {title:'Brand name',sub:'Quote',ball:'Yarn',theme:'Theme art'},
  {title:'Back card message',girl:'Maker illustration',ball:'Yarn',theme:'Left motif',theme2:'Right motif'},
- {hello:'Greeting',title:'Headline',sub:'Message',ball:'Yarn',theme:'Theme art'}
+ {hello:'Greeting',title:'Headline',sub:'Message',ball:'Yarn',theme:'Theme art'},
+ {title:'Brand name',sub:'Quote',ball:'Yarn',theme:'Envelope motif'}
 ]
 const detailLabels=[
  ['Left flower','Right flower','Top sparkle','Bottom sparkle','Left heart','Right heart','Small sparkle','Small heart'],
  ['Left flower','Top sparkle','Right sparkle','Top heart','Right heart','Left sparkle','Bottom flower'],
- ['Left heart','Right heart','Right sparkle','Left sparkle']
+ ['Left heart','Right heart','Right sparkle','Left sparkle'],
+ ['Top flower','Bottom flower','Left sparkle','Right sparkle','Top heart','Bottom heart']
 ]
 detailLabels.forEach((items,i)=>items.forEach((name,n)=>presetLabels[i]['detail'+n]=name))
 function readBoxes(list){
@@ -117,7 +119,7 @@ function addBox(source){
  record()
  const round=['Heart','Oval','Scallop'].includes(card.shape)
  const occupied=Object.keys(presetLabels[active]).some(visiblePreset)
- const box={text:'Your text',font:'Fredoka',color:card.ink,size:Math.round(Math.min(12,Math.max(6,Math.min(card.w,card.h)*.18))),align:'center',spacing:128,width:round?57:active===0?54:78,x:0,y:occupied?[-33,-30,36][active]:0}
+ const box={text:'Your text',font:'Fredoka',color:card.ink,size:Math.round(Math.min(12,Math.max(6,Math.min(card.w,card.h)*.18))),align:'center',spacing:128,width:round?57:active===0?54:78,x:0,y:occupied?[-33,-30,36,22][active]:0}
  if(source){Object.assign(box,source);box.y+=box.y>29?-10:10}
  else if(count)box.y=[12,-12,22,-22,0][(count-1)%5]
  card.boxes??=[]
@@ -153,7 +155,7 @@ function clearButton(){
 }
 function layerPanel(){
  const boxes=(c().boxes||[]).map((box,i)=>'<div class="layer-row"><button data-edit-box="'+i+'">'+icons.type+'<span>'+esc(box.text.trim()||'Text box '+(i+1))+'</span></button>'+lockButton('box-'+i,'text box '+(i+1))+'<button class="plain" data-remove-box="'+i+'" title="Remove text box '+(i+1)+'">'+icons['trash-2']+'</button></div>').join('')
- const extras=(c().extras||[]).map((item,i)=>'<div class="layer-row"><button data-edit-extra="'+i+'">'+svg(stickers[item.type].draw(item.color))+'<span>'+item.type+'</span></button>'+lockButton('extra-'+i,item.type+' '+(i+1))+'<button class="plain" data-remove-extra="'+i+'" title="Remove '+item.type+'">'+icons['trash-2']+'</button></div>').join('')
+ const extras=(c().extras||[]).map((item,i)=>'<div class="layer-row"><button data-edit-extra="'+i+'">'+svg(drawing(item))+'<span>'+esc(assetName(item))+'</span></button>'+lockButton('extra-'+i,item.type+' '+(i+1))+'<button class="plain" data-remove-extra="'+i+'" title="Remove '+item.type+'">'+icons['trash-2']+'</button></div>').join('')
  const presets=Object.entries(presetLabels[active]).map(([key,name])=>{
   const kind=c().detailKinds?.[key]
   if(kind)name=name.split(' ')[0]+' '+kind.toLowerCase()
@@ -199,7 +201,7 @@ function editBox(key,value){
  board()
 }
 function bindTextTools(){
- $('#layer-actions').innerHTML=btn('add-box','type','Add text','save-action','Add text')+btn('layers','layers','Layers','','Layers')+btn('jump-poses','smile','Girl poses','','Poses')
+ $('#layer-actions').innerHTML=btn('add-box','type','Add text','save-action','Add text')+btn('assets','upload','Upload and reuse assets','','Assets')+btn('layers','layers','Layers','','Layers')+btn('jump-poses','smile','Girl poses','','Poses')
  $('#inspector').oninput=e=>{
   const el=e.target,key=el.dataset.boxKey
   if(!key)return

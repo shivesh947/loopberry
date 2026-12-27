@@ -2,13 +2,13 @@ const archivePrefix='loopberry.saved.'
 const draftKey='loopberryV1'
 let lastDraft=''
 const designFormat='Loopberry Studio'
-const defaultJobs={paper:'A4',orientation:'Portrait',margin:8,gap:4,qty:[1,1,1],marks:true,arrange:true,turns:true}
+const defaultJobs={paper:'A4',orientation:'Portrait',margin:8,gap:4,qty:[1,1,1,1],marks:true,arrange:true,turns:true}
 const fontList=['Pacifico','Fredoka','Caveat','Lobster','Nunito']
 const shapeList=['Square','Rounded','Oval','Scallop','Heart']
 const paperList=['A4','A3','A5','US Letter']
 const orientationList=['Portrait','Landscape']
 const units={mm:1,cm:10,in:25.4}
-const ranges={w:[15,400],h:[15,400],theme:[0,themeCatalog.length-1],pose:[0,makerPoses.length-1],look:[0,2],size:[55,140],scale:[45,145],area:[20,90],tx:[-38,38],ty:[-41,41],x:[-35,35],y:[-35,35]}
+const ranges={tab:[6,14],flap:[20,45],w:[15,400],h:[15,400],theme:[0,themeCatalog.length-1],pose:[0,makerPoses.length-1],look:[0,2],size:[55,140],scale:[45,145],area:[20,90],tx:[-38,38],ty:[-41,41],x:[-35,35],y:[-35,35]}
 const inRange=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max
 const whole=(v,min,max)=>Number.isInteger(v)&&inRange(v,min,max)
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
@@ -24,7 +24,8 @@ function readCard(raw,index){
   if(typeof value==='number'){
    expectValue((key==='w'||key==='h'?inRange:whole)(value,...ranges[key]))
   }else if(key==='font')expectValue(fontList.includes(value))
-  else if(key==='shape')expectValue(shapeList.includes(value))
+  else if(key==='shape')expectValue(index===3?value==='Square':shapeList.includes(value))
+  else if(key==='lid')expectValue(flapShapes.includes(value))
   else if(key==='initial')expectValue(/^[A-Z]?$/.test(value))
   else if(['title','sub','hello'].includes(key)){
    const max=key==='sub'?55:index===1?35:24
@@ -32,6 +33,7 @@ function readCard(raw,index){
   }else if(typeof value==='string')expectValue(/^#[a-f\d]{6}$/i.test(value))
   card[key]=value
  }
+ if(index===3)expectValue(card.w>=35&&card.h>=35&&!card.holes)
  // Recognize only the old default credit in drafts and imported designs.
  if(index===1&&/^made\s+by\s+(?:aadhya|adhya|adhaya|aadhaya)$/i.test(card.title.trim()))card.title=backMessages[0]
  if(index===0&&raw.logoColor!==undefined){
@@ -83,28 +85,43 @@ function readCard(raw,index){
  return card
 }
 function readDesign(data){
- expectValue(object(data)&&Array.isArray(data.cards)&&data.cards.length===3)
+ expectValue(object(data)&&Array.isArray(data.cards)&&[3,4].includes(data.cards.length))
  expectValue(typeof data.linked==='boolean'&&typeof data.unit==='string'&&Object.hasOwn(units,data.unit))
  const {paper,orientation,margin,gap,marks,qty,arrange=defaultJobs.arrange,turns=true}=data.jobs
  expectValue(typeof arrange==='boolean'&&typeof turns==='boolean')
  expectValue(paperList.includes(paper)&&orientationList.includes(orientation))
  expectValue(whole(margin,0,40)&&whole(gap,2,40)&&typeof marks==='boolean')
- expectValue(Array.isArray(qty)&&qty.length===3&&qty.every(n=>whole(n,0,50)))
- return {cards:data.cards.map(readCard),linked:data.linked,unit:data.unit,jobs:{paper,orientation,margin,gap,qty,marks,arrange,turns}}
+ expectValue(Array.isArray(qty)&&[3,4].includes(qty.length)&&qty.every(n=>whole(n,0,50)))
+ const mask=data.included??defaultItems
+ expectValue(Array.isArray(mask)&&mask.length===4&&mask.every(v=>typeof v==='boolean')&&mask.some(Boolean))
+ const pieces=data.cards.map(readCard)
+ if(pieces.length===3)pieces.push(structuredClone(defaults[3]))
+ const widthsLinked=data.widthsLinked??(pieces[0].w===pieces[1].w)
+ expectValue(typeof widthsLinked==='boolean'&&(!widthsLinked||pieces[0].w===pieces[1].w))
+ return {cards:pieces,linked:data.linked,widthsLinked,unit:data.unit,jobs:{paper,orientation,margin,gap,qty:qty.length===3?[...qty,1]:qty,marks,arrange,turns},included:[...mask],assets:readAssets(data.assets??[],pieces)}
 }
 function readBackup(raw){
  const data=JSON.parse(raw)
  expectValue(data.format===designFormat&&data.version===1&&whole(data.savedAt,0,8640000000000000))
  return {format:designFormat,version:1,savedAt:data.savedAt,...readDesign(data)}
 }
-function currentDesign(){return {cards,linked,unit,jobs}}
+function currentDesign(){return {cards,linked,widthsLinked,unit,jobs,included,assets:uploadedAssets}}
+// Keep immutable image data shared across undo steps.
+function historyState(){
+ const {assets,...state}=currentDesign()
+ return {...structuredClone(state),assets}
+}
 function applyDesign(data){
  inspector=null
  selectedExtra=-1
  cards=data.cards
+ uploadedAssets=data.assets??[]
  unit=data.unit
  linked=data.linked
+ widthsLinked=data.widthsLinked
  jobs=data.jobs
+ included=data.included??[...defaultItems]
+ if(!included[active])active=included.indexOf(true)
 }
 function autosaveStatus(message,failed=false){
  const status=$('#autosave-status')
@@ -128,7 +145,7 @@ function recoverDraft(){
   const back=data.cards[1]
   if(!back.knit)back.knit=back.accent===palettes[0][0]?defaults[1].knit:back.accent
   applyDesign(readDesign(data))
-  if(whole(data.active,0,2))active=data.active
+  if(whole(data.active,0,3)&&included[data.active])active=data.active
   if(inRange(data.zoom,.5,2.5))zoom=data.zoom
   lastDraft=raw
   autosaveStatus('Draft saved locally')
@@ -147,9 +164,8 @@ function save(){
   lastDraft=draft
   if($('#autosave-status').textContent!=='Draft saved locally')autosaveStatus('Draft saved locally')
  }catch{
-  storage=false
+  if(!$('#autosave-status').classList.contains('failed'))toast('Autosave unavailable. Save design to download a copy.')
   autosaveStatus('Autosave unavailable',true)
-  toast('Autosave unavailable. Save design to download a copy.')
  }
 }
 function makeBackup(){
@@ -214,8 +230,8 @@ function restoreDesign(data,template=false){
   record()
   applyDesign(next)
   zoom=1
-  if(template)active=0
-  if(!onHome())render(true)
+  if(template)active=included.indexOf(true)
+  if(!onHome()){render(true);bringIntoView()}
   $('#scroll').scrollTo(0,0)
  }
  modal.close()
@@ -240,7 +256,7 @@ function openDesignMenu(){
    const title=designTitle(data)
    const date=new Date(data.savedAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'})
    row.className='saved-row'
-   row.innerHTML='<button class="saved-open" title="Open design"><span class="mini">'+art(data.cards[0],0,'saved'+i)+'</span><span class="save-info"><strong>'+esc(title)+'</strong><small>'+(recovery?'Recovery copy · ':'')+esc(date)+'</small></span></button>'+
+   row.innerHTML='<button class="saved-open" title="Open design"><span class="mini">'+art(data.cards[0],0,'saved'+i,false,false,data.assets)+'</span><span class="save-info"><strong>'+esc(title)+'</strong><small>'+(recovery?'Recovery copy · ':'')+esc(date)+'</small></span></button>'+
     btn('export-'+i,'download','Export design')+btn('remove-'+i,'trash-2','Delete saved copy')
    row.querySelector('.saved-open').onclick=()=>restoreDesign(data)
    row.querySelector('#export-'+i).onclick=()=>exportDesign(data)
@@ -266,7 +282,7 @@ function openDesignMenu(){
   input.value=''
   error.textContent=''
   try{
-   expectValue(file.size<=256*1024)
+   expectValue(file.size<=libraryLimit+1024*1024)
    const data=readBackup(await file.text())
    if(input.isConnected&&modal.open)restoreDesign(data)
   }catch{

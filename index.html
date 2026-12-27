@@ -40,11 +40,14 @@ nav button{flex:1;padding:0 2px;background:none;color:var(--muted);border:0;heig
 nav .on{color:var(--red);background:white;box-shadow:0 1px 4px #51304620}
 #form,#inspector{overflow-y:auto;scrollbar-width:thin;padding:0 22px 28px}
 .asideTop{flex:none}
-#layer-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0}
-#layer-actions button{height:35px;padding:0 6px}
+#layer-actions{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:6px;margin:11px 0}
+#layer-actions button{height:35px;padding:0 3px;font-size:13px;gap:5px}
+#layer-actions #assets{color:var(--berry)}
 #jump-poses[hidden]{display:none}
-#layer-actions:has(#jump-poses:not([hidden])){grid-template-columns:1.15fr 1fr 1fr;gap:5px}
-#layer-actions:has(#jump-poses:not([hidden])) button{font-size:13px;gap:4px;padding:0 3px}
+#layer-actions:has(#jump-poses:not([hidden])){grid-template-columns:repeat(4,1fr);gap:5px}
+#layer-actions:has(#jump-poses:not([hidden])) button{flex-direction:column;height:48px;gap:2px;font-size:12px}
+#layer-actions:has(#jump-poses:not([hidden])) button svg{height:16px}
+@media(max-width:980px){#layer-actions button svg{width:16px}}
 .pose-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px;scroll-margin-top:8px}
 .pose-gallery .choice{height:95px;padding:3px 1px;gap:1px}
 .pose-gallery .choice svg{width:100%;height:62px}
@@ -142,9 +145,27 @@ input[type=range]{width:100%;margin:3px 0;accent-color:var(--red)}
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 #stage{min-height:0;min-width:0;position:relative;background-color:#faf7f8;background-image:radial-gradient(#e6dfe3 .95px,transparent 1px);background-size:18px 18px}
 #scroll{position:absolute;inset:0;overflow:auto;display:flex}
-#board{margin:auto;display:grid;gap:30px;justify-items:center;padding:32px 22px 90px;flex:none}
-#pair{display:flex;align-items:flex-start;gap:52px;justify-content:center}
-.caption{margin-bottom:11px;font-weight:800;font-size:14px;gap:5px;color:#665964;flex-wrap:wrap}
+#board{--caption-height:30px;--extra-line:16px;--label-width:120px;--pair-gap:38px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:28px 46px;padding:24px 28px 90px;flex:none}
+#board.side-by-side{flex-direction:row}
+#board.side-by-side.matched.folded,#board.matched>.piece-group.across{align-items:flex-end}
+#board.matched>.piece-group.across>.piece[data-index="2"]{margin-bottom:var(--tag-offset)}
+#board.side-by-side>.piece-group.across{column-gap:calc(var(--pair-gap) + var(--extra-gap))}
+#board.side-by-side>.piece[data-index="3"]{margin-left:var(--extra-gap)}
+.piece-group{display:flex;align-items:center;flex:none;row-gap:inherit;column-gap:var(--pair-gap)}
+.piece-group.down{flex-direction:column}
+#board .piece{flex:none;min-width:var(--label-width)}
+#board .art{width:var(--width);margin-inline:auto}
+.caption{height:var(--caption-height);padding-bottom:10px;font-weight:800;font-size:14px;gap:5px;color:#665964;white-space:nowrap;line-height:20px}
+#board .compact .caption{height:calc(var(--caption-height) + var(--extra-line));flex-direction:column;justify-content:flex-end;gap:0;line-height:17px}
+#board .compact .caption span{display:block;font-size:12px;line-height:16px;font-variant-numeric:tabular-nums}
+.width-link{margin-top:12px}
+.width-link .switch{font-size:13px}
+@media(min-width:731px) and (max-width:1180px){
+ #board{--pair-gap:26px;gap:22px 32px;padding-inline:20px}
+}
+@media(min-width:731px) and (max-height:790px){
+ #board{--caption-height:28px;padding-top:17px;padding-bottom:81px;row-gap:21px}
+}
 .caption span{font-size:13px}
 .piece{width:var(--width);cursor:pointer}
 .piece.selected .caption{color:var(--red)}
@@ -155,6 +176,9 @@ input[type=range]{width:100%;margin:3px 0;accent-color:var(--red)}
 .selected .handle{display:block}
 .zoom{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);border:1px solid var(--line);background:white;border-radius:10px;box-shadow:0 3px 14px #3010250e;gap:2px;padding:4px 7px;font-weight:700;font-size:14px}
 .zoom .divider{margin:0 6px;height:20px}
+#envelope-view{width:auto;border-left:1px solid var(--line);border-radius:0 6px 6px 0;margin-left:5px;padding:0 9px;gap:6px;font-size:13px}
+#envelope-view[hidden]{display:none}
+#envelope-view[aria-pressed=true]{color:var(--berry);background:var(--pink)}
 #percent{min-width:52px}
 dialog{border:0;border-radius:14px;padding:24px;color:inherit;max-width:min(94vw,860px);max-height:92dvh}
 dialog::backdrop{background:#37233765}
@@ -196,6 +220,34 @@ dialog::backdrop{background:#37233765}
 .extra-row .chip{width:27px;height:27px;margin:0 5px}
 #delete-extra{color:var(--red)}
 #extra-editor .field{font-size:13px}
+.image-tip{display:block;margin-top:10px}
+.asset-library{width:min(500px,calc(94vw - 48px))}
+.asset-library p{font-size:14px;line-height:1.45;margin:8px 0 15px;color:#685866}
+.asset-library .asset-note{font-size:13px;margin:15px 0 0}
+.drop-zone{width:100%;height:auto;min-height:144px;flex-direction:column;text-align:center;gap:4px;white-space:normal;background:#fff7fa;color:var(--berry);border:1.5px dashed #e998b3;padding:14px;border-radius:12px}
+.drop-zone svg{width:24px;height:24px;margin-bottom:5px}
+.drop-zone strong{font-size:16px}
+.drop-zone span{font-size:13px;color:#685866;font-weight:650}
+.drop-zone:hover:not(:disabled),.drop-zone.drag-over{background:#ffedf3;border-color:var(--red)}
+#asset-status{margin:12px 0;font-size:14px;overflow-wrap:anywhere}
+#asset-count{font-size:12px}
+#asset-status.error{color:var(--berry);font-weight:750}
+#asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;max-height:38dvh;overflow:auto;margin-top:8px;padding:3px}
+#asset-grid p{grid-column:1/-1;margin:0}
+.asset-tile{position:relative;min-width:0}
+.asset-pick{display:flex;flex-direction:column;width:100%;height:auto;padding:6px 6px 9px;gap:5px}
+.asset-pick img{width:100%;height:104px;padding:14px 8px 6px;object-fit:contain;border-radius:6px;background:repeating-conic-gradient(#f0edef 0% 25%,#fff 0% 50%) 0/16px 16px}
+.asset-pick span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.asset-pick small{font-weight:800;color:var(--berry);font-size:12px}
+.asset-uses,.remove-asset{position:absolute;top:5px;right:5px;border-radius:7px;background:white;box-shadow:0 1px 5px #4c192622}
+.asset-uses{pointer-events:none;padding:3px 5px;color:var(--berry);font-size:11px;font-weight:750}
+.remove-asset{width:30px;height:30px}
+.remove-asset svg{width:16px}
+@media(max-width:400px){
+ #asset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #asset-grid small{white-space:normal}
+ .asset-library{width:calc(94vw - 32px)}
+}
 @media(prefers-reduced-motion:no-preference){#random-style svg{transition:transform .28s ease-out}}
 #random-style,#jump-extras{color:var(--red)}
 #random-style:hover,#jump-extras:hover{background:var(--pink)}
@@ -229,7 +281,11 @@ header{height:60px;gap:4px;padding:0 10px}.brand{font-size:21px;gap:4px}.brand s
 main{height:calc(100dvh - 60px);display:flex;flex-direction:column-reverse}
 aside{height:50%;border-right:none;border-top:1px solid var(--line)}
 #stage{height:50%}.asideTop{padding:6px 9px 0;display:flex;align-items:center;gap:3px}.asideTop>.between{order:2}.asideTop h1,#reset{display:none}nav{margin:0;flex:1}nav button{flex-direction:row;gap:3px;height:33px;font-size:12px}nav svg{width:16px!important}
-#board{padding:10px 16px 46px;gap:15px}#pair{gap:23px}.caption{font-size:12px;margin-bottom:7px;justify-content:center}.caption span{display:none}
+#board{--caption-height:22px;--label-width:108px;--pair-gap:23px;padding:12px 18px 48px;gap:15px}.caption{font-size:12px;padding-bottom:7px;line-height:15px;justify-content:center}
+#board .compact .caption{line-height:15px}
+#board .compact .caption span{font-size:11px}
+#envelope-view{font-size:12px;padding:0 6px}
+@media(max-width:360px){#envelope-view span{display:none}}
 .zoom{bottom:4px;padding:0 4px}.zoom button{height:29px}.piece .handle{width:7px;height:7px}
 .printlayout{display:block;width:min(390px,calc(94vw - 32px))}#preview{width:100%;max-height:35vh;margin-top:16px}dialog{padding:16px}
 }
@@ -392,6 +448,64 @@ body.at-home>header,body.at-home>main,body:not(.at-home)>#home{display:none}
  .home-actions button{padding:0 10px}
  .draft-shortcut{padding:0 8px;gap:8px}
  .draft-shortcut span{width:55px}
+}
+
+/* The checkbox includes a piece in the set. Its name selects the editor. */
+aside nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0;background:none}
+.piece-choice{display:flex;align-items:center;gap:7px;padding:0 8px;border:1px solid var(--line);border-radius:9px;background:white;min-width:0}
+.piece-choice input{flex:none;margin:0}
+.piece-choice button{justify-content:flex-start;height:36px;display:block;text-align:left;border:0;background:none;font-size:14px;font-weight:760;color:var(--ink);padding:0}
+.piece-choice.excluded button{color:#776775}
+.piece-choice.current{background:var(--pink);border-color:var(--red)}
+.piece-choice.current button{color:var(--berry)}
+.piece-choice:hover{background:#fbf2f6}
+.piece-choice button:hover:not(:disabled){background:none;color:var(--red)}
+.direction{border-radius:9px;padding:0 6px;gap:6px;font-size:14px}
+.direction.on{border-color:var(--red);color:var(--berry);background:var(--pink)}
+.env-settings .flat-info{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:13px 0;font-size:14px;flex-wrap:wrap;color:#6f5765}
+.env-settings .flat-info strong{color:var(--ink)}
+.net-key:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:7px;padding:12px 0;font-size:14px;font-weight:720}
+.net-key span{display:flex;gap:6px;align-items:center}
+.net-key span:before{content:'';width:21px;border-top:2px solid #594451}
+.net-key span:nth-child(2):before{border-top:2px dashed #39618b}
+.net-key span:nth-child(3):before{height:12px;border:1px solid #cf945a;border-radius:3px;background:repeating-linear-gradient(120deg,#fff2d8 0 3px,#e8bf86 3px 5px)}
+#fold-guide{width:100%;color:var(--berry);border-color:#edbdce;background:#fff4f8}
+.fold-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px;width:min(680px,calc(94vw - 48px))}
+.fold-steps svg{width:100%;height:148px;padding:12px;background:#fcf5f8;border-radius:12px;margin-bottom:11px}
+.fold-steps p{font-size:15px;line-height:1.5;margin:6px 0;color:#624957}
+#settings .copies-title{margin:15px 0 5px}
+#settings .copies-title h3{margin:0}
+.print-item{display:flex;align-items:center;justify-content:space-between;padding:3px 0}
+#print-items input[type=number]{width:73px;height:33px}
+#print-items input:disabled{background:#f5f2f4;color:var(--muted)}
+#board:not(.side-by-side)>:first-child+.piece[data-index="3"]{margin-top:clamp(40px,7vh,94px)}
+/* The preview may be narrower than its measurements, especially in portrait. */
+#board{--envelope-caption-height:69px;--envelope-label-width:212px}
+#board .piece[data-index="3"]{min-width:var(--envelope-label-width)}
+#board .envelope-caption{display:grid;grid-template-columns:auto auto;grid-template-rows:21px 18px 18px;gap:0 12px;height:var(--envelope-caption-height);padding-bottom:12px;line-height:18px;max-width:340px;margin-inline:auto}
+.envelope-caption strong{grid-column:1/-1;font-weight:800}
+.envelope-caption span{display:block;color:#715f6d;font-weight:650}
+.envelope-caption [data-size]{text-align:right;color:#51424e;font-variant-numeric:tabular-nums;font-weight:750}
+@media(max-width:980px){
+ .piece-choice{gap:6px;padding:0 6px}
+ .piece-choice button{font-size:13px}
+}
+@media(max-width:730px){
+ #board{--envelope-caption-height:62px}
+ #board .envelope-caption{grid-template-rows:18px 17px 17px;padding-bottom:10px;font-size:13px;justify-content:space-between;line-height:17px}
+ .envelope-caption strong{text-align:center}
+ .asideTop nav{flex:1;gap:4px}
+ .piece-choice{padding:0 6px;gap:5px}
+ .piece-choice button{height:30px;font-size:13px}
+ .fold-steps{grid-template-columns:1fr;gap:14px;width:min(420px,calc(94vw - 32px))}
+ .fold-steps>div{display:flex;gap:13px}
+ .fold-steps svg{width:24%;height:108px;padding:4px;flex:none}
+ .fold-steps p{font-size:14px}
+}
+@media(max-width:375px){
+ .piece-choice{padding:0 4px;gap:4px}
+ .piece-choice button{font-size:12px}
+ .asideTop .plain{width:29px}
 }
 
 @media print{
@@ -992,7 +1106,7 @@ function paperPrint(card,id,w,h){
  const opacity=type==='Gingham'?.115:type==='Stripes'?.14:.22
  return `<defs><pattern id="${id}-print" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse" viewBox="0 0 100 100"><g fill-opacity="${opacity}" stroke-opacity="${opacity}">${pattern}</g></pattern></defs><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="url(#${id}-print)" pointer-events="none"/>`
 }
-function art(c,i,id='art'+i,embed=false,turned=false){
+function art(c,i,id='art'+i,embed=false,turned=false,assets=uploadedAssets){
  let w=c.w*10,h=c.h*10,b=Math.min(w,h),a=c.accent,p=c.paper,k=c.ink,round=['Oval','Scallop','Heart'].includes(c.shape),ratio=round?.78:1
  let serial=0,detailIndex=0
  const movable=(name,body,part=name)=>{
@@ -1032,7 +1146,15 @@ function art(c,i,id='art'+i,embed=false,turned=false){
  const holeY=i===2?topAtCentre+b*.017+radiusWithStroke:
   h*({Oval:-.355,Scallop:-.354,Heart:-.385}[c.shape]??-.407)
  if(c.holes)for(const x of i===2?[0]:[-.21,.21])content+=circle(x*w,holeY,punchRadius,'white',`data-punch="true" stroke="${tint(p,-.24)}" stroke-width="2"`)
- if(i===0){
+ if(i===3){
+  const bodyFont=Math.min(.2*b,.154*w,.182*h*100/c.size)
+  if(c.ball)add(-.029,-.302,.151,yarnMark(id,thread),0,'ball')
+  content+=label(c.title,0,-.063,bodyFont,w*.76)+label(c.sub,0,.153,b*.059,w*.67,'Fredoka',k,'sub')
+  if(c.icon)add(0,.325,.146,layerMotif(c),0,'theme')
+  dec(-.342,-.31,.09,flower('#fffaf2'));dec(.342,.30,.09,flower('#ffbf49'))
+  dec(-.30,.245,.09,shine);dec(.30,-.245,.09,shine)
+  dec(.24,-.314,.067,heart,14);dec(-.24,.318,.067,heart,-14)
+ }else if(i===0){
  let dx=.357*ratio
  if(c.ball)add(-dx,-.015,Math.min(.44,.127*w/b)*ratio,yarnMark(id,c.logoColor||thread),0,'ball')
  if(c.icon)add(dx,0,.48*ratio,layerMotif(c),10,'theme')
@@ -1071,7 +1193,7 @@ function art(c,i,id='art'+i,embed=false,turned=false){
  content+=label(c.hello,0,-.132,b*.061,w*.38,'Fredoka',k,'hello')+label(c.title,0,-.002,b*.148,w*.585*q)+label(c.sub,0,.145,b*.061,w*.55*q,'Fredoka',k,'sub')
  if(c.ball){content+=movable('ball',group(0,h*.277,b/600,line('M-105 4 Q-76 -18 -51 0 T0 0 T52 0 T105 4',thread,4)));add(0,.267,.116,yarn(thread,id),0,'ball')}
  }
- content+=drawExtras(c,w,h,id==='art'+i)+drawBoxes(c,w,h,id==='art'+i)
+ content+=drawExtras(c,w,h,id==='art'+i,assets)+drawBoxes(c,w,h,id==='art'+i)
  const shape=outline(c.shape,w,h)
  const [vw,vh]=turned?[h,w]:[w,h]
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${vw/10}mm" height="${vh/10}mm" stroke-linejoin="round" stroke-linecap="round">${embed?'<style>'+document.querySelector('#fonts').textContent+'</style>':''}<g transform="translate(${vw/2} ${vh/2})${turned?' rotate(90)':''}"><clipPath id="${id}"><path d="${shape}"/></clipPath>${path(shape,p,tint(p,-.1),1.7)}<g clip-path="url(#${id})">${paperPrint(c,id,w,h)}${c.border?path(outline(c.shape,w,h,b*.043),'none',layerTint(c,'border',a),b*.006,'stroke-dasharray="'+b*.018+' '+b*.017+'"'):''}${content}</g></g></svg>`
@@ -1192,12 +1314,14 @@ let inspector=null
 const presetLabels=[
  {title:'Brand name',sub:'Quote',ball:'Yarn',theme:'Theme art'},
  {title:'Back card message',girl:'Maker illustration',ball:'Yarn',theme:'Left motif',theme2:'Right motif'},
- {hello:'Greeting',title:'Headline',sub:'Message',ball:'Yarn',theme:'Theme art'}
+ {hello:'Greeting',title:'Headline',sub:'Message',ball:'Yarn',theme:'Theme art'},
+ {title:'Brand name',sub:'Quote',ball:'Yarn',theme:'Envelope motif'}
 ]
 const detailLabels=[
  ['Left flower','Right flower','Top sparkle','Bottom sparkle','Left heart','Right heart','Small sparkle','Small heart'],
  ['Left flower','Top sparkle','Right sparkle','Top heart','Right heart','Left sparkle','Bottom flower'],
- ['Left heart','Right heart','Right sparkle','Left sparkle']
+ ['Left heart','Right heart','Right sparkle','Left sparkle'],
+ ['Top flower','Bottom flower','Left sparkle','Right sparkle','Top heart','Bottom heart']
 ]
 detailLabels.forEach((items,i)=>items.forEach((name,n)=>presetLabels[i]['detail'+n]=name))
 function readBoxes(list){
@@ -1304,7 +1428,7 @@ function addBox(source){
  record()
  const round=['Heart','Oval','Scallop'].includes(card.shape)
  const occupied=Object.keys(presetLabels[active]).some(visiblePreset)
- const box={text:'Your text',font:'Fredoka',color:card.ink,size:Math.round(Math.min(12,Math.max(6,Math.min(card.w,card.h)*.18))),align:'center',spacing:128,width:round?57:active===0?54:78,x:0,y:occupied?[-33,-30,36][active]:0}
+ const box={text:'Your text',font:'Fredoka',color:card.ink,size:Math.round(Math.min(12,Math.max(6,Math.min(card.w,card.h)*.18))),align:'center',spacing:128,width:round?57:active===0?54:78,x:0,y:occupied?[-33,-30,36,22][active]:0}
  if(source){Object.assign(box,source);box.y+=box.y>29?-10:10}
  else if(count)box.y=[12,-12,22,-22,0][(count-1)%5]
  card.boxes??=[]
@@ -1340,7 +1464,7 @@ function clearButton(){
 }
 function layerPanel(){
  const boxes=(c().boxes||[]).map((box,i)=>'<div class="layer-row"><button data-edit-box="'+i+'">'+icons.type+'<span>'+esc(box.text.trim()||'Text box '+(i+1))+'</span></button>'+lockButton('box-'+i,'text box '+(i+1))+'<button class="plain" data-remove-box="'+i+'" title="Remove text box '+(i+1)+'">'+icons['trash-2']+'</button></div>').join('')
- const extras=(c().extras||[]).map((item,i)=>'<div class="layer-row"><button data-edit-extra="'+i+'">'+svg(stickers[item.type].draw(item.color))+'<span>'+item.type+'</span></button>'+lockButton('extra-'+i,item.type+' '+(i+1))+'<button class="plain" data-remove-extra="'+i+'" title="Remove '+item.type+'">'+icons['trash-2']+'</button></div>').join('')
+ const extras=(c().extras||[]).map((item,i)=>'<div class="layer-row"><button data-edit-extra="'+i+'">'+svg(drawing(item))+'<span>'+esc(assetName(item))+'</span></button>'+lockButton('extra-'+i,item.type+' '+(i+1))+'<button class="plain" data-remove-extra="'+i+'" title="Remove '+item.type+'">'+icons['trash-2']+'</button></div>').join('')
  const presets=Object.entries(presetLabels[active]).map(([key,name])=>{
   const kind=c().detailKinds?.[key]
   if(kind)name=name.split(' ')[0]+' '+kind.toLowerCase()
@@ -1386,7 +1510,7 @@ function editBox(key,value){
  board()
 }
 function bindTextTools(){
- $('#layer-actions').innerHTML=btn('add-box','type','Add text','save-action','Add text')+btn('layers','layers','Layers','','Layers')+btn('jump-poses','smile','Girl poses','','Poses')
+ $('#layer-actions').innerHTML=btn('add-box','type','Add text','save-action','Add text')+btn('assets','upload','Upload and reuse assets','','Assets')+btn('layers','layers','Layers','','Layers')+btn('jump-poses','smile','Girl poses','','Poses')
  $('#inspector').oninput=e=>{
   const el=e.target,key=el.dataset.boxKey
   if(!key)return
@@ -1417,6 +1541,239 @@ function bindTextTools(){
     input.select()
    }else inspect(part)
   }
+ }
+}
+
+// Each design owns its library. Repeated placements only store the image ID.
+let uploadedAssets=[]
+const assetCountLimit=32,assetLengthLimit=512*1024,libraryLimit=2*1024*1024
+const assetFor=(item,library=uploadedAssets)=>library.find(image=>image.id===item.assetId)
+const assetBytes=list=>list.reduce((sum,image)=>sum+image.data.length,0)
+const isImage=item=>item.type==='Image'
+const assetName=item=>isImage(item)?assetFor(item).name:item.type
+
+// SVGs are handled as isolated image resources, never inserted as document
+// markup. Only self-contained, static drawings can stay in vector form.
+function checkVector(text){
+ const reject=()=>{throw Error('Use a static SVG with embedded graphics, or save it as a PNG.')}
+ if(/<!ENTITY|<\?xml-stylesheet/i.test(text))reject()
+ const doc=new DOMParser().parseFromString(text,'image/svg+xml')
+ if(doc.documentElement.localName!=='svg'||doc.documentElement.namespaceURI!=='http://www.w3.org/2000/svg'||doc.querySelector('parsererror'))reject()
+ const external=value=>/\\|@import|url\s*\(\s*['"]?\s*(?![ #'"]|data:(?:font\/woff2?|image\/(?:png|jpeg|webp));base64,)/i.test(value)
+ for(const el of doc.querySelectorAll('*')){
+  if(/^(script|foreignobject|iframe|object|embed|animate.*|set|discard)$/i.test(el.localName))reject()
+  if(el.localName==='style'&&external(el.textContent))reject()
+  for(const attr of el.attributes){
+   if(/^on/i.test(attr.localName)||external(attr.value))reject()
+   if(/^(src|href|base)$/i.test(attr.localName)&&!/^#|^data:image\/(png|jpeg|webp);base64,/i.test(attr.value))reject()
+  }
+ }
+}
+function readAssets(list,cards){
+ expectValue(Array.isArray(list)&&list.length<=assetCountLimit)
+ const ids=new Set()
+ const library=list.map(({id,name,ratio,data})=>{
+  expectValue(whole(id,1,1000000)&&!ids.has(id))
+  ids.add(id)
+  expectValue(typeof name==='string'&&name.length>0&&name.length<=90&&!/[\x00-\x1F]/.test(name))
+  expectValue(inRange(ratio,.001,1000)&&typeof data==='string'&&data.length<=assetLengthLimit)
+  expectValue(/^data:image\/(?:png|jpeg|webp|svg\+xml);base64,[a-zA-Z0-9+/]+=*$/.test(data))
+  const bytes=atob(data.slice(data.indexOf(',')+1))
+  if(data.startsWith('data:image/svg+xml;'))checkVector(new TextDecoder().decode(Uint8Array.from(bytes,c=>c.charCodeAt(0))))
+  else if(data.startsWith('data:image/png;'))expectValue(bytes.startsWith('\x89PNG\r\n\x1a\n'))
+  else if(data.startsWith('data:image/jpeg;'))expectValue(bytes.startsWith('\xff\xd8\xff'))
+  else expectValue(bytes.startsWith('RIFF')&&bytes.slice(8,12)==='WEBP')
+  return {id,name,ratio,data}
+ })
+ expectValue(assetBytes(library)<=libraryLimit)
+ for(const card of cards)for(const item of card.extras||[])if(isImage(item))expectValue(ids.has(item.assetId))
+ return library
+}
+function drawing(item,assets=uploadedAssets){
+ if(!isImage(item))return stickers[item.type].draw(item.color)
+ const {data,ratio}=assetFor(item,assets)
+ const w=100*Math.min(1,ratio),h=100*Math.min(1,1/ratio)
+ return '<image x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" href="'+data+'" opacity="'+item.opacity/100+'" preserveAspectRatio="xMidYMid meet"/>'
+}
+function fileData(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onload=()=>resolve(reader.result)
+  reader.onerror=()=>reject(Error('Could not read that file.'))
+  reader.readAsDataURL(file)
+ })
+}
+function rasterData(image){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ const w=image.naturalWidth,h=image.naturalHeight
+ for(let factor=Math.min(1,1600/Math.max(w,h));;factor*=.75){
+  canvas.width=Math.max(1,Math.round(w*factor))
+  canvas.height=Math.max(1,Math.round(h*factor))
+  ctx.imageSmoothingQuality='high'
+  ctx.drawImage(image,0,0,canvas.width,canvas.height)
+  // Keep logos lossless when small, and transparency when resizing photos.
+  for(const mime of ['image/png','image/webp']){
+   const data=canvas.toDataURL(mime,.91)
+   if(data.startsWith('data:image/')&&data.length<=assetLengthLimit)return data
+  }
+  if(Math.max(canvas.width,canvas.height)<220)throw Error('Choose a smaller picture.')
+ }
+}
+async function prepareAsset(file){
+ if(!file.size||file.size>10*1024*1024)throw Error('Choose a non-empty image up to 10 MB.')
+ const mime=file.type||({'jpg':'image/jpeg','jpeg':'image/jpeg','png':'image/png','webp':'image/webp','svg':'image/svg+xml'}[file.name.split('.').pop().toLowerCase()])
+ if(!['image/png','image/jpeg','image/webp','image/svg+xml'].includes(mime))throw Error('Choose a PNG, JPG, WebP or SVG file.')
+ const vector=mime==='image/svg+xml'
+ if(vector)checkVector(await file.text())
+ const blob=file.slice(0,file.size,mime)
+ const image=new Image(),url=URL.createObjectURL(blob)
+ try{
+  image.src=url
+  try{await image.decode()}catch{throw Error('This image could not be opened. Try another file.')}
+  const w=image.naturalWidth,h=image.naturalHeight
+  if(!w||!h||!inRange(w/h,.001,1000))throw Error('Check the image dimensions.')
+  let data=vector&&file.size<assetLengthLimit*.74?await fileData(blob):null
+  if(!data)data=rasterData(image)
+  const name=file.name.replace(/[\x00-\x1F]/g,'').trim().slice(0,90)||'Image'
+  return {name,data,ratio:w/h}
+ }finally{URL.revokeObjectURL(url)}
+}
+function placeAsset(asset,replace){
+ if(!replace&&c().extras?.length>=maxExtras){toast('Remove a decoration to make room for this image.');return}
+ const size=active===0?40:25
+ const [x,y]=replace?[replace.x,replace.y]:findSpot(size)
+ record()
+ if(replace)replace.assetId=asset.id
+ else{
+  const extras=c().extras??=[]
+  extras.push({type:'Image',assetId:asset.id,x,y,size,angle:0,opacity:100})
+  selectedExtra=extras.length-1
+ }
+ board()
+ chooseExtra(selectedExtra)
+ bringIntoView()
+}
+function openAssets(replace=null,files=null){
+ const target=labels[active],action=replace?'Replace image':'Add to '+target.toLowerCase()
+ if(!replace)inspect(null)
+ modal.innerHTML='<div class="asset-library">'+
+  '<div class="between"><h2>My assets</h2>'+btn('close','x','Close assets')+'</div>'+
+  '<p>Choose an image for <strong>'+target+'</strong>. You can reuse it on any piece in this design.</p>'+
+  '<input type="file" id="asset-file" hidden multiple accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg,.png,.jpg,.jpeg,.webp">'+
+  '<button class="drop-zone" id="pick-asset">'+icons.upload+'<strong>Upload images</strong><span>Click or drop PNG, JPG, WebP or SVG files here</span><small>Up to 10 MB each</small></button>'+
+  '<div id="asset-status" role="status"></div><div class="between"><h3>In this design</h3><small id="asset-count"></small></div>'+
+  '<div id="asset-grid"></div><p class="asset-note">Images stay in your browser and are included in your design backup.</p></div>'
+ const input=$('#asset-file'),button=$('#pick-asset'),list=$('#asset-grid'),status=$('#asset-status')
+ const current=()=>input.isConnected&&modal.open
+ let busy=false
+ function place(asset){
+  if(busy||!current())return
+  modal.close()
+  placeAsset(asset,replace)
+ }
+ function draw(){
+  const used=Math.ceil(assetBytes(uploadedAssets)/libraryLimit*100)
+  $('#asset-count').textContent=uploadedAssets.length+' / '+assetCountLimit+' · '+used+'% full'
+  list.replaceChildren()
+  if(!uploadedAssets.length){
+   list.innerHTML='<p>Upload one image to place it now, or several to build your library.</p>'
+   return
+  }
+  for(const asset of [...uploadedAssets].reverse()){
+   const uses=cards.reduce((n,o)=>n+(o.extras||[]).filter(item=>item.assetId===asset.id).length,0)
+   const tile=document.createElement('div')
+   tile.className='asset-tile'
+   tile.innerHTML='<button class="asset-pick"><img alt=""><span></span><small>'+action+'</small></button>'
+   const pick=tile.firstElementChild
+   pick.querySelector('img').src=asset.data
+   pick.querySelector('span').textContent=asset.name
+   pick.title=asset.name
+   pick.onclick=()=>place(asset)
+   if(uses){
+    const badge=document.createElement('span')
+    badge.className='asset-uses'
+    badge.textContent='Used × '+uses
+    badge.title='Remove the image layers before deleting this asset.'
+    tile.append(badge)
+   }else{
+    const remove=document.createElement('button')
+    remove.className='plain remove-asset'
+    remove.title='Remove '+asset.name+' from library'
+    remove.setAttribute('aria-label',remove.title)
+    remove.innerHTML=icons['trash-2']
+    remove.onclick=()=>{
+     if(busy)return
+     record()
+     uploadedAssets=uploadedAssets.filter(other=>other!==asset)
+     board();draw()
+     status.textContent='Removed from the library. Undo will bring it back.'
+    }
+    tile.append(remove)
+   }
+   list.append(tile)
+  }
+ }
+ async function loadFiles(batch){
+  if(busy||!batch.length)return
+  busy=button.disabled=true
+  list.inert=true
+  status.classList.remove('error')
+  const additions=[],errors=[]
+  let first,bytes=assetBytes(uploadedAssets)
+  const ids=new Set(uploadedAssets.map(image=>image.id))
+  let next=0
+  for(const file of batch.slice(0,assetCountLimit)){
+   if(!current())return
+   status.textContent='Opening '+file.name+'…'
+   try{
+    const item=await prepareAsset(file)
+    const match=[...uploadedAssets,...additions].find(image=>image.data===item.data)
+    if(match){first??=match;continue}
+    if(uploadedAssets.length+additions.length>=assetCountLimit||bytes+item.data.length>libraryLimit){
+     errors.push('The library is full. Remove unused images or try a smaller file.')
+     break
+    }
+    bytes+=item.data.length
+    do{next++}while(ids.has(next))
+    const asset={id:next,...item}
+    first??=asset
+    additions.push(asset)
+   }catch(error){errors.push(file.name+' — '+error.message)}
+  }
+  if(!current())return
+  if(batch.length>assetCountLimit)errors.push('Choose up to '+assetCountLimit+' files at once.')
+  if(additions.length){
+   record()
+   uploadedAssets=uploadedAssets.concat(additions)
+   board()
+  }
+  busy=button.disabled=false
+  list.inert=false
+  draw()
+  status.classList.toggle('error',!!errors.length)
+  status.textContent=errors.length?errors[0]:'Choose an image below to place it.'
+  if(batch.length===1&&first)place(first)
+ }
+ button.onclick=()=>input.click()
+ input.onchange=()=>{const batch=[...input.files];input.value='';loadFiles(batch)}
+ const panel=$('.asset-library')
+ panel.ondragover=e=>{e.preventDefault();button.classList.add('drag-over')}
+ panel.ondragleave=e=>{if(!panel.contains(e.relatedTarget))button.classList.remove('drag-over')}
+ panel.ondrop=e=>{e.preventDefault();button.classList.remove('drag-over');loadFiles([...e.dataTransfer.files])}
+ draw()
+ modal.showModal()
+ if(files)loadFiles(files)
+}
+function bindAssetDrop(){
+ const stage=$('#stage')
+ stage.ondragover=e=>{if(e.dataTransfer.types.includes('Files'))e.preventDefault()}
+ stage.ondrop=e=>{
+  if(!e.dataTransfer.files.length)return
+  e.preventDefault()
+  if(modal.open)return
+  const piece=e.target.closest('.piece')
+  if(piece&&+piece.dataset.index!==active)selectCard(+piece.dataset.index)
+  openAssets(null,[...e.dataTransfer.files])
  }
 }
 
@@ -1485,14 +1842,23 @@ const stickers={
 }
 const maxExtras=64
 const extraLimits={size:[4,42],angle:[-180,180],x:[-48,48],y:[-48,48]}
+const imageLimits={...extraLimits,size:[3,200],opacity:[1,100]}
+const limitsFor=item=>isImage(item)?imageLimits:extraLimits
 let selectedExtra=-1
 function readExtras(list){
  expectValue(Array.isArray(list)&&list.length<=maxExtras)
  return list.map(item=>{
-  expectValue(object(item)&&typeof item.type==='string'&&Object.hasOwn(stickers,item.type))
-  expectValue(typeof item.color==='string'&&/^#[a-f0-9]{6}$/i.test(item.color))
-  const clean={type:item.type,color:item.color}
-  for(const [key,limits] of Object.entries(extraLimits)){
+  expectValue(object(item)&&typeof item.type==='string')
+  const clean={type:item.type}
+  if(isImage(item)){
+   expectValue(whole(item.assetId,1,1000000))
+   clean.assetId=item.assetId
+  }else{
+   expectValue(Object.hasOwn(stickers,item.type))
+   expectValue(typeof item.color==='string'&&/^#[a-f0-9]{6}$/i.test(item.color))
+   clean.color=item.color
+  }
+  for(const [key,limits] of Object.entries(limitsFor(item))){
    expectValue(whole(item[key],...limits))
    clean[key]=item[key]
   }
@@ -1500,12 +1866,13 @@ function readExtras(list){
   return clean
  })
 }
-function drawExtras(card,w,h,interactive){
+function drawExtras(card,w,h,interactive,assets){
  return (card.extras||[]).map((item,index)=>{
   const size=Math.min(w,h)*item.size/100
-  const body=group(0,0,size/100,stickers[item.type].draw(item.color),item.angle)
-  const l=size*.58
-  const handle=interactive?`<rect x="${-l}" y="${-l}" width="${l*2}" height="${l*2}" rx="${l*.2}" fill="transparent" vector-effect="non-scaling-stroke"/>`:''
+  const body=group(0,0,size/100,drawing(item,assets),item.angle)
+  const ratio=isImage(item)?assetFor(item,assets).ratio:1
+  const dx=size*(.5*Math.min(1,ratio)+.08),dy=size*(.5*Math.min(1,1/ratio)+.08)
+  const handle=interactive?`<rect x="${-dx}" y="${-dy}" width="${dx*2}" height="${dy*2}" rx="${Math.min(dx,dy)*.2}" transform="rotate(${item.angle})" fill="transparent" vector-effect="non-scaling-stroke"/>`:''
   return `<g data-extra="${index}" transform="translate(${w*item.x/100} ${h*item.y/100})">${handle}${body}</g>`
  }).join('')
 }
@@ -1524,15 +1891,16 @@ function extraInspector(){
  $('#extra-count').textContent=list.length?list.length+' / '+maxExtras:''
  if(!list.length){selectedExtra=-1;panel.replaceChildren();return}
  const item=list[selectedExtra]
- const opts=list.map((o,i)=>`<option value="${i}" ${i===selectedExtra?'selected':''}>${i+1}. ${o.type}</option>`).join('')
+ const opts=list.map((o,i)=>`<option value="${i}" ${i===selectedExtra?'selected':''}>${i+1}. ${esc(assetName(o))}</option>`).join('')
  const bar='<div class="row extra-row"><select aria-label="Choose decoration" id="choose-extra"><option value="-1">Select decoration</option>'+opts+'</select>'
  if(!item){panel.innerHTML=bar+'</div>';return}
- const range=(key,name,suffix='%')=>field(name,`<input type="range" data-extra-field="${key}" min="${extraLimits[key][0]}" max="${extraLimits[key][1]}" value="${item[key]}">`,counter('extra-'+key,item[key]+suffix))
+ const range=(key,name,suffix='%')=>field(name,`<input type="range" data-extra-field="${key}" min="${limitsFor(item)[key][0]}" max="${limitsFor(item)[key][1]}" value="${item[key]}">`,counter('extra-'+key,item[key]+suffix))
  panel.innerHTML=bar+
-  `<label class="picker" title="Decoration colour"><span class="chip" style="background:${item.color}"></span><input aria-label="Decoration colour" type="color" data-extra-field="color" value="${item.color}"></label>`+
+  (isImage(item)?btn('replace-image','refresh-cw','Replace image'):`<label class="picker" title="Decoration colour"><span class="chip" style="background:${item.color}"></span><input aria-label="Decoration colour" type="color" data-extra-field="color" value="${item.color}"></label>`)+
   lockButton('extra-'+selectedExtra,item.type)+btn('copy-extra','copy-plus','Duplicate decoration')+btn('delete-extra','trash-2','Delete decoration')+'</div>'+
   grid(2,range('size','Size')+range('angle','Angle','&deg;'))+
-  grid(2,range('x','Horizontal')+range('y','Vertical'))
+  grid(2,range('x','Horizontal')+range('y','Vertical'))+
+  (isImage(item)?range('opacity','Opacity')+'<small class="image-tip">Drag the image on your design to position it.</small>':'')
 }
 function showExtras(focusSelection=false){
  const panel=$('#extras'),scroller=$('#form')
@@ -1548,7 +1916,7 @@ function chooseExtra(index,show=true){
  if(show)showExtras(index>=0)
 }
 function findSpot(size){
- const picture=$('.selected .art>svg')
+ const picture=$('.selected [data-face="front"]')||$('.selected .art>svg')
  const box=picture.getBoundingClientRect()
  const radius=Math.min(box.width,box.height)*size/200
  const {w,h}=c()
@@ -1581,6 +1949,13 @@ function findSpot(size){
 }
 function addExtra(type,source){
  if(c().extras?.length>=maxExtras){toast('This card has 64 extra decorations. Remove one to add another.');return}
+ if(type==='Image'){
+  const [x,y]=findSpot(source.size)
+  record()
+  c().extras.push({...source,x,y})
+  selectedExtra=c().extras.length-1
+  board();chooseExtra(selectedExtra);return
+ }
  const size=source?.size??stickers[type].size??(active===0?15:11)
  const [x,y]=findSpot(size)
  record()
@@ -1732,7 +2107,7 @@ function shuffleCard(card,index,style){
  preserveLockedArt(card,index)
  if(!fixed('accent'))card.accent=style.accent
  if(!fixed('ink'))card.ink=style.ink
- if(!fixed('paper'))card.paper=tint(style.paper,matched ? .25 : [0,.69,.32][index])
+ if(!fixed('paper'))card.paper=tint(style.paper,matched ? .25 : [0,.69,.32,.32][index])
  if(!fixed('pattern'))card.pattern=style.pattern
  if(!fixed('border'))card.border=border
  if(!fixed('title'))card.font=heading
@@ -1748,7 +2123,7 @@ function shuffleCard(card,index,style){
  // Keep text, item positions, dimensions and holes unchanged. If the outline
  // changes, avoid clipping custom artwork or shifting a locked preset.
  const contentLocked=Object.keys(presetLabels[index]).some(fixed)
- if(!fixed('shape')){
+ if(index!==3&&!fixed('shape')){
   const plain=['Rounded','Square']
   const custom=card.extras?.length||card.boxes?.length||card.moves
   const options=contentLocked||custom||card.holes||index===0
@@ -1764,7 +2139,7 @@ function shuffleCard(card,index,style){
    card.pose=pick(makerPoses.map((_,i)=>i).filter(p=>p!==card.pose&&(!fixedYarn||p>1)))
   }
  }
- for(const item of card.extras||[])if(!item.locked&&!fixed('accent')){
+ for(const item of card.extras||[])if(!isImage(item)&&!item.locked&&!fixed('accent')){
   const base=stickers[item.type].color
   item.color=blendAccent(base,card.accent)
  }
@@ -1778,17 +2153,109 @@ function blendAccent(base,accent){
  return '#'+[1,3,5].map(i=>Math.round(.55*hex(base,i)+.45*hex(accent,i)).toString(16).padStart(2,'0')).join('')
 }
 
+// Dimensions in the editor are the finished pocket. The sheet planner uses
+// the entire cut outline, including both side tabs and the closing flap.
+const defaultItems=[true,true,true,false]
+const flapShapes=['Rounded','Pointed','Straight']
+let included=[...defaultItems]
+const chosenIndices=()=>included.flatMap((yes,i)=>yes?[i]:[])
+const selectedCards=()=>chosenIndices().map(i=>cards[i])
+function matchingEnvelope(header){
+ const o={...defaults[3]}
+ for(const key of ['theme','accent','paper','ink','pattern','initial','font','title','sub','border']){
+  if(header[key]!==undefined)o[key]=header[key]
+ }
+ syncMotifOptions(o,header)
+ return o
+}
+function envelopeSize(o){
+ const tab=o.tab,flap=+(o.h*o.flap/100).toFixed(2)
+ // The back is a little shorter, leaving a lip to reach the contents.
+ const rear=o.h-Math.min(3,o.h*.055)
+ return {w:+(o.w+2*tab).toFixed(2),h:+(o.h+flap+rear).toFixed(3),tab,flap,rear}
+}
+const footprint=(o,i)=>i===3?envelopeSize(o):o
+const pieceArt=(o,i,id,embed,turned)=>i===3?envelopeArt(o,id,embed,turned):art(o,i,id,embed,turned)
+function envelopeArt(o,id='art3',embed=false,turned=false){
+ const flat=envelopeSize(o),W=flat.w*10,H=flat.h*10,w=o.w*10,h=o.h*10
+ const L=o.tab*10,R=L+w,T=flat.flap*10,B=T+h,X=L+w/2
+ const notch=Math.min(87,w*.14,h*.15),lift=Math.min(42,notch*.63,T*.35)
+ const lip=h-flat.rear*10,bevel=Math.min(L*.78,h*.12),top=lip+9
+ const r=Math.min(T*.7,w*.18),curve=Math.min(T*.2,15)
+ const lid=o.lid==='Pointed'
+  ?'L'+(X-curve)+' 5Q'+X+' -5 '+(X+curve)+' 5L'+R+' '+T
+  :o.lid==='Straight'
+   ?'L'+(L+r*.37)+' 0H'+(R-r*.37)+'L'+R+' '+T
+   :'L'+(L+r*.32)+' '+r+'Q'+(L+r*.52)+' 0 '+(L+1.5*r)+' 0H'+(R-1.5*r)+'Q'+(R-r*.52)+' 0 '+(R-r*.32)+' '+r+'L'+R+' '+T
+ const tabPath=(x,outer)=>'M'+x+' '+(T+top)+'L'+outer+' '+(T+top+bevel)+'V'+(B-bevel)+'L'+x+' '+(B-6)+'Z'
+ const backEdge='L'+(R-6)+' '+H+'H'+(X+notch)+'C'+(X+notch*.63)+' '+H+' '+(X+notch*.69)+' '+(H-lift)+' '+X+' '+(H-lift)+'S'+(X-notch*.63)+' '+H+' '+(X-notch)+' '+H+'H'+(L+6)+'L'+L+' '+B
+ const lidPath='M'+L+' '+T+lid
+ const rim=lidPath+'V'+(T+top)+'L'+W+' '+(T+top+bevel)+'V'+(B-bevel)+'L'+R+' '+(B-6)+'V'+B+backEdge+
+  'V'+(B-6)+'L0 '+(B-bevel)+'V'+(T+top+bevel)+'L'+L+' '+(T+top)+'Z'
+ const folds='M'+L+' '+T+'H'+R+'M'+L+' '+(T+top)+'V'+(B-6)+'M'+R+' '+(T+top)+'V'+(B-6)+'M'+L+' '+B+'H'+R
+ const foldInk='#39618b',cutInk='#594451'
+ const hatch='<pattern id="'+id+'-hatch" width="23" height="23" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><rect width="23" height="23" fill="#fff2d8"/>'+line('M0 0V23','#e8bf86',6)+'</pattern>'
+ const glue=(x,outer)=>'<g data-tab="glue">'+path(tabPath(x,outer),'url(#'+id+'-hatch)')+
+  group((x+outer)/2,(T+top+B)/2,1,'<rect x="-57" y="-19" width="114" height="38" rx="10" fill="#fff9ec"/><text text-anchor="middle" y="9" font-family="Nunito,sans-serif" font-size="25" letter-spacing="3" font-weight="900" fill="#85512d">GLUE</text>',x===L?-90:90)+'</g>'
+ const front=art(o,3,id).replace(/width="[^"]+mm" height="[^"]+mm"/,'data-face="front" x="'+L+'" y="'+T+'" width="'+w+'" height="'+h+'"')
+ const backH=H-B
+ // The outside of the back and closing flap end up upside down after folding.
+ const reverse=group(X,B+backH/2,1,paperPrint(o,id+'-reverse',w,backH)+
+  (o.deco?group(0,-backH*.22,1,group(0,0,Math.min(w,h)*.00124,heart(o.accent))+
+   line('M-145 0Q-112 -17 -92 0T-46 0M46 0Q69 -17 92 0T145 0',tint(o.accent,-.17),3)) :''),180)
+ const seal=o.icon&&!o.removed?.includes('theme')?group(X,T*.56,Math.min(w*.13,T*.55)/100,layerMotif(o),180):''
+ const foldedGuide=path(folds,'none','#fffdfc',4.8)+path(folds,'none',foldInk,3.1,'data-guide="fold" stroke-dasharray="19 12"')
+ const [vw,vh]=turned?[H,W]:[W,H]
+ return '<svg xmlns="http://www.w3.org/2000/svg" data-envelope="flat" width="'+(vw/10)+'mm" height="'+(vh/10)+'mm" viewBox="0 0 '+vw+' '+vh+'" stroke-linecap="round" stroke-linejoin="round">'+
+  (embed?'<style>'+document.querySelector('#fonts').textContent+'</style>':'')+
+  '<defs>'+hatch+'<clipPath id="'+id+'-cut">'+path(rim,'#fff')+'</clipPath></defs><g'+(turned?' transform="translate('+H+' 0) rotate(90)"':'')+'>'+
+  '<g clip-path="url(#'+id+'-cut)">'+path(rim,tint(o.paper,.34))+reverse+
+  path(lidPath+'Z',tint(o.accent,.64))+seal+glue(L,0)+glue(R,W)+front+
+  foldedGuide+path(rim,'none',cutInk,4.6,'data-guide="cut"')+'</g></g></svg>'
+}
+function envelopeControls(o){
+ const flat=envelopeSize(o)
+ const direction=o.w>=o.h?'Horizontal':'Vertical'
+ const orientations=['Horizontal','Vertical'].map((v,i)=>'<button class="direction '+(v===direction?'on':'')+'" data-orient="'+v+'" aria-pressed="'+(v===direction)+'">'+icons[i?'rectangle-vertical':'rectangle-horizontal']+v+'</button>').join('')
+ return '<div class="env-settings">'+grid(2,orientations)+
+  '<div class="flat-info"><span>Unfolded</span><strong id="flat-size">'+dims(flat)+'</strong></div>'+
+  select('lid','Closing flap',flapShapes)+slider('flap','Flap depth',20,45)+
+  field('Glue tab width','<input type="range" data-k="tab" value="'+o.tab+'" min="6" max="14">',counter('tab',o.tab+' mm'))+
+  '<div class="net-key"><span>Cut</span><span>Fold</span><span>Glue</span></div>'+
+  '<button id="fold-guide">'+icons['circle-help']+'How to fold & glue</button></div>'
+}
+function showFoldGuide(){
+ const o=cards[3],a=o.accent,p=o.paper,b=tint(a,.6),s=tint(a,-.46)
+ const drawing=(n)=>{
+  const panel=path('M-35 -20H35V25H-35Z',n===2?p:'#fffefa',s,1.7)
+  const lid=path('M-35 -20L-25 -41H25L35 -20Z',b,s,1.7)
+  const tabs=path(n===0?'M-35 -17L-45 -12V19L-35 23ZM35 -17L45 -12V19L35 23Z':'M-35 -17L-26 -12V19L-35 23ZM35 -17L26 -12V19L35 23Z','#ffdd9b','#ab6939',1.7)
+  const back=path('M-35 25H35L34 65H8Q0 56 -8 65H-34Z',n===0?p:'#fffdfb',s,1.7)
+  const closed=path('M-35 -20H35L24 2Q0 20 -24 2Z',b,s,1.7)+group(0,-1,.23,layerMotif(o))
+  return svg(panel+(n===2?closed:lid+tabs+back+path('M-35 -20H35M-35 25H35M-35 -18V23M35 -18V23','none',s,1.6,'stroke-dasharray="4 3"')+
+   (n===1?line('M14 48Q41 32 12 11L20 10M12 11L13 20',s,3):group(0,0,.21,heart(a)))),'-53 -47 106 118')
+ }
+ const steps=[
+  ['Cut and crease','Print at 100%. Cut along the solid outline and thumb notch. Crease the four blue dashed seams. The inset stitching is decorative.'],
+  ['Fold and glue','Place the printed side face down. Fold both side tabs inward. Apply a thin layer of glue to the striped faces only.'],
+  ['Make the pocket','Fold the lower panel up onto the tabs. Press the sides and let them dry. Insert your card and fold the lid down.']
+ ]
+ modal.innerHTML='<div class="between"><h2>Assemble your envelope</h2>'+btn('close','x','Close')+'</div><div class="fold-steps">'+steps.map(([title,text],i)=>'<div>'+drawing(i)+'<div><h3>'+(i+1)+'. '+title+'</h3><p>'+text+'</p></div></div>').join('')+'</div>'
+ modal.showModal()
+}
+
+
 const archivePrefix='loopberry.saved.'
 const draftKey='loopberryV1'
 let lastDraft=''
 const designFormat='Loopberry Studio'
-const defaultJobs={paper:'A4',orientation:'Portrait',margin:8,gap:4,qty:[1,1,1],marks:true,arrange:true,turns:true}
+const defaultJobs={paper:'A4',orientation:'Portrait',margin:8,gap:4,qty:[1,1,1,1],marks:true,arrange:true,turns:true}
 const fontList=['Pacifico','Fredoka','Caveat','Lobster','Nunito']
 const shapeList=['Square','Rounded','Oval','Scallop','Heart']
 const paperList=['A4','A3','A5','US Letter']
 const orientationList=['Portrait','Landscape']
 const units={mm:1,cm:10,in:25.4}
-const ranges={w:[15,400],h:[15,400],theme:[0,themeCatalog.length-1],pose:[0,makerPoses.length-1],look:[0,2],size:[55,140],scale:[45,145],area:[20,90],tx:[-38,38],ty:[-41,41],x:[-35,35],y:[-35,35]}
+const ranges={tab:[6,14],flap:[20,45],w:[15,400],h:[15,400],theme:[0,themeCatalog.length-1],pose:[0,makerPoses.length-1],look:[0,2],size:[55,140],scale:[45,145],area:[20,90],tx:[-38,38],ty:[-41,41],x:[-35,35],y:[-35,35]}
 const inRange=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max
 const whole=(v,min,max)=>Number.isInteger(v)&&inRange(v,min,max)
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
@@ -1804,7 +2271,8 @@ function readCard(raw,index){
   if(typeof value==='number'){
    expectValue((key==='w'||key==='h'?inRange:whole)(value,...ranges[key]))
   }else if(key==='font')expectValue(fontList.includes(value))
-  else if(key==='shape')expectValue(shapeList.includes(value))
+  else if(key==='shape')expectValue(index===3?value==='Square':shapeList.includes(value))
+  else if(key==='lid')expectValue(flapShapes.includes(value))
   else if(key==='initial')expectValue(/^[A-Z]?$/.test(value))
   else if(['title','sub','hello'].includes(key)){
    const max=key==='sub'?55:index===1?35:24
@@ -1812,6 +2280,7 @@ function readCard(raw,index){
   }else if(typeof value==='string')expectValue(/^#[a-f\d]{6}$/i.test(value))
   card[key]=value
  }
+ if(index===3)expectValue(card.w>=35&&card.h>=35&&!card.holes)
  // Recognize only the old default credit in drafts and imported designs.
  if(index===1&&/^made\s+by\s+(?:aadhya|adhya|adhaya|aadhaya)$/i.test(card.title.trim()))card.title=backMessages[0]
  if(index===0&&raw.logoColor!==undefined){
@@ -1863,28 +2332,43 @@ function readCard(raw,index){
  return card
 }
 function readDesign(data){
- expectValue(object(data)&&Array.isArray(data.cards)&&data.cards.length===3)
+ expectValue(object(data)&&Array.isArray(data.cards)&&[3,4].includes(data.cards.length))
  expectValue(typeof data.linked==='boolean'&&typeof data.unit==='string'&&Object.hasOwn(units,data.unit))
  const {paper,orientation,margin,gap,marks,qty,arrange=defaultJobs.arrange,turns=true}=data.jobs
  expectValue(typeof arrange==='boolean'&&typeof turns==='boolean')
  expectValue(paperList.includes(paper)&&orientationList.includes(orientation))
  expectValue(whole(margin,0,40)&&whole(gap,2,40)&&typeof marks==='boolean')
- expectValue(Array.isArray(qty)&&qty.length===3&&qty.every(n=>whole(n,0,50)))
- return {cards:data.cards.map(readCard),linked:data.linked,unit:data.unit,jobs:{paper,orientation,margin,gap,qty,marks,arrange,turns}}
+ expectValue(Array.isArray(qty)&&[3,4].includes(qty.length)&&qty.every(n=>whole(n,0,50)))
+ const mask=data.included??defaultItems
+ expectValue(Array.isArray(mask)&&mask.length===4&&mask.every(v=>typeof v==='boolean')&&mask.some(Boolean))
+ const pieces=data.cards.map(readCard)
+ if(pieces.length===3)pieces.push(structuredClone(defaults[3]))
+ const widthsLinked=data.widthsLinked??(pieces[0].w===pieces[1].w)
+ expectValue(typeof widthsLinked==='boolean'&&(!widthsLinked||pieces[0].w===pieces[1].w))
+ return {cards:pieces,linked:data.linked,widthsLinked,unit:data.unit,jobs:{paper,orientation,margin,gap,qty:qty.length===3?[...qty,1]:qty,marks,arrange,turns},included:[...mask],assets:readAssets(data.assets??[],pieces)}
 }
 function readBackup(raw){
  const data=JSON.parse(raw)
  expectValue(data.format===designFormat&&data.version===1&&whole(data.savedAt,0,8640000000000000))
  return {format:designFormat,version:1,savedAt:data.savedAt,...readDesign(data)}
 }
-function currentDesign(){return {cards,linked,unit,jobs}}
+function currentDesign(){return {cards,linked,widthsLinked,unit,jobs,included,assets:uploadedAssets}}
+// Keep immutable image data shared across undo steps.
+function historyState(){
+ const {assets,...state}=currentDesign()
+ return {...structuredClone(state),assets}
+}
 function applyDesign(data){
  inspector=null
  selectedExtra=-1
  cards=data.cards
+ uploadedAssets=data.assets??[]
  unit=data.unit
  linked=data.linked
+ widthsLinked=data.widthsLinked
  jobs=data.jobs
+ included=data.included??[...defaultItems]
+ if(!included[active])active=included.indexOf(true)
 }
 function autosaveStatus(message,failed=false){
  const status=$('#autosave-status')
@@ -1908,7 +2392,7 @@ function recoverDraft(){
   const back=data.cards[1]
   if(!back.knit)back.knit=back.accent===palettes[0][0]?defaults[1].knit:back.accent
   applyDesign(readDesign(data))
-  if(whole(data.active,0,2))active=data.active
+  if(whole(data.active,0,3)&&included[data.active])active=data.active
   if(inRange(data.zoom,.5,2.5))zoom=data.zoom
   lastDraft=raw
   autosaveStatus('Draft saved locally')
@@ -1927,9 +2411,8 @@ function save(){
   lastDraft=draft
   if($('#autosave-status').textContent!=='Draft saved locally')autosaveStatus('Draft saved locally')
  }catch{
-  storage=false
+  if(!$('#autosave-status').classList.contains('failed'))toast('Autosave unavailable. Save design to download a copy.')
   autosaveStatus('Autosave unavailable',true)
-  toast('Autosave unavailable. Save design to download a copy.')
  }
 }
 function makeBackup(){
@@ -1994,8 +2477,8 @@ function restoreDesign(data,template=false){
   record()
   applyDesign(next)
   zoom=1
-  if(template)active=0
-  if(!onHome())render(true)
+  if(template)active=included.indexOf(true)
+  if(!onHome()){render(true);bringIntoView()}
   $('#scroll').scrollTo(0,0)
  }
  modal.close()
@@ -2020,7 +2503,7 @@ function openDesignMenu(){
    const title=designTitle(data)
    const date=new Date(data.savedAt).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'medium'})
    row.className='saved-row'
-   row.innerHTML='<button class="saved-open" title="Open design"><span class="mini">'+art(data.cards[0],0,'saved'+i)+'</span><span class="save-info"><strong>'+esc(title)+'</strong><small>'+(recovery?'Recovery copy · ':'')+esc(date)+'</small></span></button>'+
+   row.innerHTML='<button class="saved-open" title="Open design"><span class="mini">'+art(data.cards[0],0,'saved'+i,false,false,data.assets)+'</span><span class="save-info"><strong>'+esc(title)+'</strong><small>'+(recovery?'Recovery copy · ':'')+esc(date)+'</small></span></button>'+
     btn('export-'+i,'download','Export design')+btn('remove-'+i,'trash-2','Delete saved copy')
    row.querySelector('.saved-open').onclick=()=>restoreDesign(data)
    row.querySelector('#export-'+i).onclick=()=>exportDesign(data)
@@ -2046,7 +2529,7 @@ function openDesignMenu(){
   input.value=''
   error.textContent=''
   try{
-   expectValue(file.size<=256*1024)
+   expectValue(file.size<=libraryLimit+1024*1024)
    const data=readBackup(await file.text())
    if(input.isConnected&&modal.open)restoreDesign(data)
   }catch{
@@ -2296,12 +2779,12 @@ const homeTemplates=[
  ])
 ]
 const onHome=()=>document.body.classList.contains('at-home')
-const hasDraft=()=>!!lastDraft||snap()!==JSON.stringify({cards:defaults,linked:true,unit:'mm',jobs:defaultJobs})||!!past.length
+const hasDraft=()=>!!lastDraft||snap()!==JSON.stringify({cards:defaults,linked:true,widthsLinked:true,unit:'mm',jobs:defaultJobs,included:defaultItems,assets:[]})||!!past.length
 let homeFilter=-1
 function templateSet(index){
  const {theme,accent,ink,paper,knit,pose,look,pattern,shape,font,initial,motifName,details,credit=0,thanks=0}=homeTemplates[index]
  const [hello,headline,message]=thankYouMessages[thanks]
- return defaults.map((d,i)=>{
+ return defaults.slice(0,3).map((d,i)=>{
   const item={...d,theme,accent,ink,initial,paper:tint(paper,[0,.65,.36][i]),pattern:i===2?'Plain':pattern}
   if(motifName)item[themeCatalog[theme].key]=motifName
   if(details)item.detailKinds=Object.fromEntries(detailLabels[i].map((_,j)=>['detail'+j,details[j%details.length]]))
@@ -2312,7 +2795,7 @@ function templateSet(index){
  })
 }
 function homeSet(set,id){
- return '<span class="set-art" aria-hidden="true">'+set.map((card,i)=>
+ return '<span class="set-art" aria-hidden="true">'+set.slice(0,3).map((card,i)=>
   '<span class="mini-piece piece-no-'+i+'">'+art(card,i,id+'-'+i)+'</span>'
  ).join('')+'</span>'
 }
@@ -2399,7 +2882,7 @@ function previewTemplate(index){
   '<p>'+(hasDraft()?'Your current design will stay in My designs.':'Customize all three pieces in the studio.')+'</p>'+
   '<div class="between">'+btn('cancel-template','x','Cancel','','Cancel')+btn('apply-template','pencil','Use template','primary','Use template')+'</div></div>'
  $('#cancel-template').onclick=()=>modal.close()
- $('#apply-template').onclick=()=>restoreDesign({cards:set,linked:true,unit,jobs:structuredClone(jobs)},true)
+ $('#apply-template').onclick=()=>restoreDesign({cards:set,linked:true,unit,jobs:structuredClone(jobs),included:[...defaultItems]},true)
  modal.showModal()
 }
 function homeRoute(){
@@ -2410,7 +2893,7 @@ function homeRoute(){
  if(editor){
   render(true)
   window.scrollTo(0,0)
-  if(zoom>1)$('#board .selected').scrollIntoView({block:'nearest',inline:'nearest'})
+  bringIntoView()
  }else{
   paintHome()
   const section=location.hash==='#templates'?'templates':'home'
@@ -2488,13 +2971,15 @@ function initHome(){
 
 const $=s=>document.querySelector(s)
 const palettes=[['#ed7296','#ffe4ec','#872446','Rose'],['#fb9974','#fff0e3','#883b2d','Peach'],['#efb638','#fff6d6','#794128','Honey'],['#79b797','#e0f6eb','#22594a','Mint'],['#73afe5','#e6f5ff','#243f7d','Sky'],['#ad8be1','#f1e7ff','#573684','Lilac']]
-const names=['Top header','Back card','Thank you'],labels=['Header','Back card','Thank you']
+const labels=['Top banner','Back card','Thank you','Envelope'],names=labels
 const defaults=[
- {w:120,h:38,shape:'Rounded',title:'Loopberry',sub:'Little loops, lots of love.',font:'Pacifico'},
- {w:58,h:68,shape:'Rounded',title:backMessages[0],font:'Fredoka',holes:true,person:true,pose:0,hair:'#492c22',knit:'#bf80d7',skin:'#ffca99',look:0,top:false,ty:36,tx:0,area:78,x:0,y:0},
- {w:57,h:57,shape:'Scallop',title:thankYouMessages[0][1],hello:thankYouMessages[0][0],sub:thankYouMessages[0][2],font:'Pacifico'}
-].map((o,i)=>({accent:palettes[0][0],paper:['#ffe3ec','#fff8ef','#ffedf3'][i],ink:palettes[0][2],theme:0,initial:'S',border:true,ball:true,icon:true,deco:true,holes:false,size:100,scale:100,...o}))
+ {w:80,h:30,shape:'Rounded',title:'Loopberry',sub:'Little loops, lots of love.',font:'Pacifico'},
+ {w:80,h:100,shape:'Rounded',title:backMessages[0],font:'Fredoka',holes:true,person:true,pose:0,hair:'#492c22',knit:'#bf80d7',skin:'#ffca99',look:0,top:false,ty:36,tx:0,area:78,x:0,y:0},
+ {w:57,h:57,shape:'Scallop',title:thankYouMessages[0][1],hello:thankYouMessages[0][0],sub:thankYouMessages[0][2],font:'Pacifico'},
+ {w:88,h:108,shape:'Square',title:'Loopberry',sub:'Little loops, lots of love.',font:'Pacifico',lid:'Rounded',tab:9,flap:30}
+].map((o,i)=>({accent:palettes[0][0],paper:['#ffe3ec','#fff8ef','#ffedf3','#ffe3ec'][i],ink:palettes[0][2],theme:0,initial:'S',border:true,ball:true,icon:true,deco:true,holes:false,size:100,scale:100,...o}))
 let cards=structuredClone(defaults),active=0,zoom=1,unit='mm',linked=true,past=[],future=[],last='',stamp=0,timer,storage=true
+let widthsLinked=true,foldedView=false
 let jobs=structuredClone(defaultJobs)
 const c=()=>cards[active], mobile=()=>innerWidth<=730
 const svg=(body,box='-60 -60 120 120')=>`<svg viewBox="${box}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`
@@ -2507,28 +2992,122 @@ $('#reset').innerHTML=icons['rotate-ccw']
 $('#jump-extras').innerHTML=icons.sparkles
 const randomButton=$('#random-style')
 randomButton.innerHTML=icons['dice-5']
-$('.zoom').innerHTML=btn('out','minus','Zoom out')+'<button id="percent" class="plain" title="Fit to workspace"></button>'+btn('in','plus','Zoom in')+'<div class="divider"></div>'+btn('fit','scan','Fit to workspace')
+$('.zoom').innerHTML=btn('out','minus','Zoom out')+'<button id="percent" class="plain" title="Fit to workspace"></button>'+btn('in','plus','Zoom in')+'<div class="divider"></div>'+btn('fit','scan','Fit to workspace')+
+ btn('envelope-view','mail','Folded view','plain','Folded view')
 function toast(s){$('#msg').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#msg').textContent='',4000)}
 const snap=()=>JSON.stringify(currentDesign())
 function record(key=''){
- if(!key||last!==key||Date.now()-stamp>700){past.push(snap());if(past.length>70)past.shift()}
+ if(!key||last!==key||Date.now()-stamp>700){past.push(historyState());if(past.length>70)past.shift()}
  future=[];last=key;stamp=Date.now()
 }
 function historyMove(from,to){
  if(!from.length)return
- to.push(snap());applyDesign(JSON.parse(from.pop()));last='';render()
+ to.push(historyState());applyDesign(from.pop());last='';render();bringIntoView()
 }
 
 const fmt=n=>+(n/units[unit]).toFixed(3)
 const dims=o=>fmt(o.w)+' &times; '+fmt(o.h)+' '+unit
+function previewCaption(o,i){
+ if(i!==3)return '<div class="caption" title="'+names[i]+' · '+dims(o)+'">'+names[i]+'<span>'+dims(o)+'</span></div>'
+ const flat=envelopeSize(o)
+ return '<div class="caption envelope-caption"><strong>Envelope</strong>'+
+  '<span>Finished</span><span data-size="finished">'+dims(o)+'</span>'+
+  '<span>Unfolded</span><span data-size="unfolded">'+dims(flat)+'</span></div>'
+}
+// Build candidate rows and columns from the included pieces. Only artwork
+// scales. Labels, gaps and the zoom bar reserve real screen pixels.
+function workspaceLayout(){
+ const sc=$('#scroll'),workspace=$('#board'),sm=mobile()
+ const split=!sm&&included[3]&&included.slice(0,3).some(Boolean)&&sc.clientWidth>=560
+ workspace.classList.toggle('side-by-side',split)
+ const css=getComputedStyle(workspace)
+ const number=k=>parseFloat(css.getPropertyValue(k))
+ const width=Math.max(100,sc.clientWidth-number('padding-left')-number('padding-right')-2)
+ const height=Math.max(100,sc.clientHeight-number('padding-top')-number('padding-bottom')-2)
+ const gap=number('--pair-gap'),rowGap=number('row-gap'),colGap=number('column-gap')
+ const caption=number('--caption-height'),envCaption=number('--envelope-caption-height')
+ const minW=number('--label-width'),envW=number('--envelope-label-width')
+ const sizes=cards.map((o,i)=>i===3&&foldedView?o:footprint(o,i))
+ const extraLine=number('--extra-line'),compact=w=>sm||w<205
+ const group=(row,...items)=>{
+  const children=items.filter(x=>x!=null)
+  return children.length>1?{row,children}:children[0]
+ }
+ const row=(...items)=>group(true,...items),column=(...items)=>group(false,...items)
+ const [banner,back,thanks]=included.map((yes,i)=>yes?i:null)
+ const same=banner!=null&&back!=null&&cards[0].w===cards[1].w
+ const stack=column(banner,back)
+ // Keep matching edges together, even when there is room for a long row.
+ const layouts=same?[row(stack,thanks),column(stack,thanks)]:
+  [column(banner,row(back,thanks)),row(stack,thanks),row(banner,back,thanks),
+   row(banner,column(back,thanks)),column(banner,back,thanks)]
+ function measureBox(item,scale,wrapped){
+  if(item==null)return {w:0,h:0}
+  if(typeof item==='number'){
+   const w=sizes[item].w*scale,h=sizes[item].h*scale
+   if(item===3)return {w:Math.max(envW,w),h:h+envCaption}
+   return {w:Math.max(minW,w),h:h+caption+(wrapped.has(item)?extraLine:0)}
+  }
+  const boxes=item.children.map(child=>measureBox(child,scale,wrapped))
+  const sum=key=>boxes.reduce((n,b)=>n+b[key],0)
+  const max=key=>Math.max(...boxes.map(b=>b[key]))
+  return item.row?{w:sum('w')+gap*(boxes.length-1),h:max('h')}:
+   {w:max('w'),h:sum('h')+rowGap*(boxes.length-1)}
+ }
+ // On a phone, put the net below the cards, with the same scale.
+ function bounds(layout,scale,wrapped){
+  const a=measureBox(layout,scale,wrapped)
+  if(!included[3])return a
+  const b=measureBox(3,scale,wrapped)
+  return {w:split?a.w+colGap+b.w:Math.max(a.w,b.w),h:Math.max(a.h,b.h)}
+ }
+ function fit(layout){
+  const wrapped=new Set()
+  let limit=Math.max(width,height)/15
+  // A second line for dimensions can reduce the room left for the art.
+  // Keep label heights fixed during each search so the bounds only grow.
+  for(;;){
+   let lo=0,hi=limit
+   for(let n=0;n<20;n++){
+    const mid=(lo+hi)/2,box=bounds(layout,mid,wrapped)
+    if(box.w<=width&&box.h<=height)lo=mid
+    else hi=mid
+   }
+   const count=wrapped.size
+   for(let i=0;i<3;i++)if(included[i]&&compact(sizes[i].w*lo*Math.min(zoom,1)))wrapped.add(i)
+   if(wrapped.size===count)return {layout,scale:lo,width:bounds(layout,lo,wrapped).w}
+   limit=lo
+  }
+ }
+ let best=fit(layouts[0])
+ for(const option of layouts.slice(1)){
+  const candidate=fit(option)
+  if(candidate.scale>best.scale)best=candidate
+ }
+ const {layout}=best,scale=Math.max(.2,best.scale)*zoom
+ // Line up the smaller tag with the top edge of the back card when possible.
+ const matched=same&&layout===layouts[0]
+ workspace.classList.toggle('matched',matched)
+ workspace.classList.toggle('folded',foldedView&&included[3])
+ workspace.style.setProperty('--tag-offset',Math.max(0,cards[1].h-cards[2].h)*scale+'px')
+ const extra=split&&zoom<=1?Math.min(50,Math.max(0,width-best.width)/4):0
+ workspace.style.setProperty('--extra-gap',extra+'px')
+ return {layout,scale,sizes,compact}
+}
 function board(){
  if(onHome())return
- const sc=$('#scroll'),sm=mobile(),gap=sm?23:52
- let [a,b,d]=cards
- let scale=Math.min((sc.clientWidth-(sm?45:110))/a.w,(sc.clientWidth-(sm?45:110)-gap)/(b.w+d.w),(sc.clientHeight-(sm?135:234))/(a.h+Math.max(b.h,d.h)),sm?4:6.2)
- scale=Math.max(scale,Math.min((sm?188:416)/a.w,(sm?285:480)/(b.w+d.w)))*zoom
- const piece=(o,i)=>`<div class="piece ${i===active?'selected':''}" role="button" aria-label="Edit ${names[i]}" tabindex="0" data-index="${i}" style="--width:${o.w*scale}px"><div class="caption">${names[i]}<span>${dims(o)}</span></div><div class="art">${art(o,i)}${rep(4,n=>'<i class="handle" style="'+(n%2?'left':'right')+':-10px;'+(n<2?'top':'bottom')+':-10px"></i>')}</div></div>`
- $('#board').innerHTML=piece(a,0)+'<div id="pair">'+piece(b,1)+piece(d,2)+'</div>'
+ const {layout,scale,sizes,compact}=workspaceLayout()
+ const piece=i=>{
+  const o=cards[i],px=sizes[i].w*scale
+  const artwork=i===3&&foldedView?art(o,i):pieceArt(o,i)
+  return '<div class="piece '+(i!==3&&compact(px)?'compact ':'')+(i===active?'selected':'')+'" role="button" aria-label="Edit '+names[i]+(i===3?', finished '+dims(o)+', unfolded '+dims(envelopeSize(o)):'')+'" tabindex="0" data-index="'+i+'" style="--width:'+px+'px">'+previewCaption(o,i)+'<div class="art">'+artwork+rep(4,n=>'<i class="handle" style="'+(n%2?'left':'right')+':-10px;'+(n<2?'top':'bottom')+':-10px"></i>')+'</div></div>'
+ }
+ const group=item=>typeof item==='number'?piece(item):
+  '<div class="piece-group '+(item.row?'across':'down')+'">'+item.children.map(group).join('')+'</div>'
+ $('#board').innerHTML=(layout!=null?group(layout):'')+(included[3]?piece(3):'')
+ $('#envelope-view').hidden=!included[3]
+ $('#envelope-view').setAttribute('aria-pressed',String(foldedView))
+ $('#envelope-view').title=foldedView?'Show cut, fold and glue guides':'Compare the finished envelope with your cards'
  highlightExtra()
  highlightLayer()
  $('#percent').textContent=Math.round(zoom*100)+'%'
@@ -2568,7 +3147,7 @@ const styleSets=[
 const pick=items=>items[Math.floor(Math.random()*items.length)]
 let recentStyles=[],roll=0
 function randomStyle(){
- const targets=cards.filter((card,i)=>(linked||i===active)&&!groupFixed(card,i,'all'))
+ const targets=cards.filter((card,i)=>included[i]&&(linked||i===active)&&!groupFixed(card,i,'all'))
  if(!targets.length){toast('All layers are locked. Unlock a layer to try Random.');return}
  const candidates=styleSets.filter(s=>s.accent!==c().accent&&s.pattern!==c().pattern&&!recentStyles.includes(s))
  const palette=pick(candidates)
@@ -2611,10 +3190,11 @@ function syncMotifOptions(card,source){
 }
 function controls(reset=false){
  $('#jump-poses').hidden=active!==1
- randomButton.title=linked?'Random style for all three pieces with matching fonts and decorations':'Random style for this card'
+ randomButton.title=linked?'Random style for selected items with matching fonts and decorations':'Random style for this card'
  const f=$('#form'),scroll=f.scrollTop,opened=[...f.querySelectorAll('details')].map(d=>d.open),o=c()
- $('nav').innerHTML=labels.map((l,i)=>`<button data-index="${i}" class="${i===active?'on':''}">${icons[['panel-top','rectangle-vertical','heart'][i]]}${l}</button>`).join('')
- const dimensions=section('Dimensions',grid(2,['w','h'].map((k,i)=>field(i?'Height':'Width',`<input type="number" step="any" min="${fmt(15)}" max="${fmt(400)}" data-k="${k}" value="${fmt(o[k])}">`)).join('')),`<select aria-label="Units" class="units" data-k="unit">${options(Object.keys(units),unit)}</select>`)
+ renderItemPicker()
+ const widthLink=active<2?'<div class="width-link" title="When linked, the banner starts at the back card width. Editing either width then changes both.">'+check('widthsLinked','Link banner and back card widths',widthsLinked)+'</div>':''
+ const dimensions=section(active===3?'Finished size':'Dimensions',grid(2,['w','h'].map((k,i)=>field(i?'Height':'Width',`<input type="number" step="any" min="${fmt(active===3?35:15)}" max="${fmt(400)}" data-k="${k}" value="${fmt(o[k])}">`)).join(''))+(active===3?envelopeControls(o):widthLink),`<select aria-label="Units" class="units" data-k="unit">${options(Object.keys(units),unit)}</select>`)
  const themes=section('Theme',grid(4,themeNames.map((t,i)=>{
   const accent=['#f891ae','#ed5676','#a27ad8','#ef7195','#e37380','#77acdd','#ee86ac','#6b91d6'][i]
   const art=svg(motif({accent,theme:i,initial:o.initial||'S'}))
@@ -2622,11 +3202,11 @@ function controls(reset=false){
  }).join(''))+themeChoices(o),check('linked','Match set',linked))
  const logoTint=active===0?'<div class="between logo-tint">'+picker('logoColor','Logo colour',o.logoColor||layerTint(o,'ball',o.accent))+'<button type="button" id="match-logo" '+(o.logoColor||o.layerTints?.ball?'':'disabled')+'>Match accent</button></div>':''
  const colors=section('Colours','<div class="colors">'+palettes.map(([a,p,k,t],i)=>`<button class="swatch ${o.accent===a?'on':''}" style="background:${a}" data-set="palette" data-value="${i}" title="${t}" aria-label="${t}">${o.accent===a?icons.check:''}</button>`).join('')+ '<label class="picker" title="Custom accent"><span class="swatch" style="display:grid;place-items:center;background:conic-gradient(#ff617a,#ffdf67,#7ddfac,#86c9ff,#c287ff,#ff617a)">+</span><input type="color" aria-label="Custom accent" data-k="accent" value="'+o.accent+'"></label></div><div class="between">'+picker('paper','Paper')+picker('ink','Text')+picker('accent','Accent')+'</div>'+logoTint)
- const shape=section('Card shape',grid(5,shapeList.map(s=>choice('shape',s,s,svg(path(outline(s,s==='Heart'||s==='Scallop'?78:100,s==='Heart'||s==='Scallop'?78:68),'none',s===o.shape?'#ca3e6d':'#746773',5),' -60 -48 120 96'),'shape')).join('')),lockButton('shape','card shape'))
- const message=active===0?'':messagePanel()
- const text=detail(['Text & font','Font & position','Font & size'][active],(active===0?txt('title','Brand name',24)+txt('sub','Quote',55):'')+select('font','Typeface',fontList)+slider('size','Text size',55,140)+(active===1?slider('area','Text width',20,90)+slider('tx','Horizontal position',-38,38)+slider('ty','Vertical position',-41,41):''),true)
+ const shape=active===3?'':section('Card shape',grid(5,shapeList.map(s=>choice('shape',s,s,svg(path(outline(s,s==='Heart'||s==='Scallop'?78:100,s==='Heart'||s==='Scallop'?78:68),'none',s===o.shape?'#ca3e6d':'#746773',5),' -60 -48 120 96'),'shape')).join('')),lockButton('shape','card shape'))
+ const message=active===0||active===3?'':messagePanel()
+ const text=detail(['Text & font','Font & position','Font & size','Envelope text'][active],(active===0||active===3?txt('title','Brand name',24)+txt('sub','Quote',55):'')+select('font','Typeface',fontList)+slider('size','Text size',55,140)+(active===1?slider('area','Text width',20,90)+slider('tx','Horizontal position',-38,38)+slider('ty','Vertical position',-41,41):''),true)
  const character=active===1?detail('Curly-haired maker',poseGallery(o)+grid(3,['High bun','Puffs','Loose curls'].map((t,i)=>choice('look',i,t,t,'shape')).join(''))+'<div class="between" style="margin-top:14px">'+picker('hair','Hair')+picker('skin','Skin')+picker('knit','Knit')+check('person','Show')+'</div>'+slider('x','Move left / right',-35,35)+slider('y','Move up / down',-35,35),true):''
- const elements=detail('Elements','<div class="checks">'+check('ball','Yarn')+check('icon','Theme art')+check('border','Stitching')+check('deco','Details')+check('holes','Punch holes')+'</div>'+select('pattern','Paper pattern',paperPatterns)+extrasPanel()+slider('scale','Artwork size',45,145),true)
+ const elements=detail('Elements','<div class="checks">'+check('ball','Yarn')+check('icon','Theme art')+check('border','Stitching')+check('deco','Details')+(active===3?'':check('holes','Punch holes'))+'</div>'+select('pattern','Paper pattern',paperPatterns)+extrasPanel()+slider('scale','Artwork size',45,145),true)
  f.innerHTML=dimensions+message+themes+colors+shape+text+character+elements+'<button style="margin-top:18px;width:100%" id="restore">'+icons['rotate-ccw']+'Reset this piece</button>'
  extraInspector()
  if(!reset)f.querySelectorAll('details').forEach((d,i)=>d.open=opened[i]??true)
@@ -2636,11 +3216,18 @@ function controls(reset=false){
 function render(reset=false){controls(reset);board()}
 function edit(k,v,live=false){
  if(k==='unit'){unit=v;render();return}
- if(k==='linked'){record();linked=v;if(linked){for(const o of cards){manualStyle(o,cards.indexOf(o),k);syncMotifOptions(o,c());Object.assign(o,{initial:c().initial,theme:c().theme,accent:c().accent});}}render();return}
+ if(k==='widthsLinked'){
+  record()
+  widthsLinked=v
+  if(v)cards[0].w=cards[1].w
+  render();bringIntoView();return
+ }
+ if(k==='linked'){record();linked=v;if(linked){for(const o of selectedCards()){manualStyle(o,cards.indexOf(o),k);syncMotifOptions(o,c());Object.assign(o,{initial:c().initial,theme:c().theme,accent:c().accent});}}render();return}
  record(live?k+active:'')
+ if(k==='w'&&active<2&&widthsLinked)cards[1-active].w=v
  if(k==='pose')c().person=true
  const variant=isMotifOption(k)
- const targets=linked&&(variant||['theme','palette','initial','accent'].includes(k))?cards:[c()]
+ const targets=linked&&(variant||['theme','palette','initial','accent'].includes(k))?selectedCards():[c()]
  for(const o of targets){
  manualStyle(o,cards.indexOf(o),k)
  if(k==='theme'&&linked){syncMotifOptions(o,c());o.initial=c().initial}
@@ -2671,30 +3258,80 @@ $('#form').addEventListener('input',e=>{
  }
  if(el.type==='range')v=+v
  const count=$('#count-'+k)
- if(count)count.textContent=el.type==='range'?v+'%':v.length+'/'+el.maxLength
+ if(count)count.textContent=el.type==='range'?v+(k==='tab'?' mm':'%'):v.length+'/'+el.maxLength
  edit(k,el.type==='checkbox'?el.checked:v,el.type!=='checkbox'&&el.tagName!=='SELECT')
+ if(active===3&&['tab','flap'].includes(k)){$('#flat-size').innerHTML=dims(envelopeSize(c()));bringIntoView()}
 })
 $('#form').addEventListener('change',e=>{
  const el=e.target,k=el.dataset.k
  if(el.type==='number'){
  const n=+(+el.value*units[unit]).toFixed(2)
- if(n<15||n>400){toast('Choose a size between 15 and 400 mm.');el.value=fmt(c()[k]);return}
+ const min=active===3?35:15
+ if(!Number.isFinite(n)||n<min||n>400){toast('Choose a size between '+min+' and 400 mm.');el.value=fmt(c()[k]);return}
  edit(k,n,true)
+ if(active!==3)bringIntoView()
+ if(active===3){
+  $('#flat-size').innerHTML=dims(envelopeSize(c()))
+  document.querySelectorAll('[data-orient]').forEach(b=>{
+   const chosen=b.dataset.orient===(c().w>=c().h?'Horizontal':'Vertical')
+   b.classList.toggle('on',chosen);b.setAttribute('aria-pressed',chosen)
+  })
+  bringIntoView()
+ }
  }
  if(k&&(el.type==='color'||k==='initial'))controls()
 })
+function renderItemPicker(){
+ $('nav').innerHTML=labels.map((name,i)=>'<div class="piece-choice '+(i===active?'current':'')+(!included[i]?' excluded':'')+'">'+
+  '<input type="checkbox" aria-label="Include '+name+'" data-include="'+i+'" '+(included[i]?'checked':'')+'>'+
+  '<button type="button" data-index="'+i+'" aria-pressed="'+(i===active)+'" title="Edit '+name+'">'+name+'</button></div>').join('')
+}
+function bringIntoView(){
+ if(onHome()||!$('.piece.selected'))return
+ const sc=$('#scroll'),r=$('.piece.selected').getBoundingClientRect(),a=sc.getBoundingClientRect()
+ const room=sc.clientHeight-(mobile()?46:88)
+ if(r.top<a.top||r.bottom>a.top+room)sc.scrollTop+=r.top-a.top-Math.max(10,(room-r.height)/2)
+ if(r.left<a.left||r.right>a.right)sc.scrollLeft+=r.left-a.left-(sc.clientWidth-r.width)/2
+}
+function setIncluded(i,yes,fromPrint=false){
+ if(!yes&&chosenIndices().length===1){toast('Keep at least one item selected.');return false}
+ if(included[i]!==yes){
+  record()
+  included[i]=yes
+  if(yes&&!jobs.qty[i])jobs.qty[i]=1
+  if(yes&&i===3&&linked&&JSON.stringify(cards[3])===JSON.stringify(defaults[3])){
+   const basis=chosenIndices().find(index=>index!==3)??0
+   cards[3]=matchingEnvelope(cards[0])
+   if(basis!==0){
+    const source=cards[basis]
+    for(const key of ['theme','accent','ink','initial','paper'])cards[3][key]=source[key]
+    syncMotifOptions(cards[3],source)
+   }
+  }
+ }
+ if(yes&&!fromPrint)active=i
+ if(!included[active])active=included.indexOf(true)
+ selectedExtra=-1;inspector=null;last=''
+ if(!onHome()){render(true);bringIntoView()}else save()
+ return true
+}
+$('nav').addEventListener('change',e=>{
+ const el=e.target
+ if(el.dataset.include!==undefined&&!setIncluded(+el.dataset.include,el.checked))el.checked=true
+})
 function selectCard(i){
+ if(!included[i]){setIncluded(i,true);return}
  active=i;selectedExtra=-1;inspector=null;last='';render(true)
- if(zoom>1) $('.selected').scrollIntoView({block:'nearest',inline:'nearest'})
+ bringIntoView()
 }
 function download(o,i){
- const blob=new Blob([art(o,i,'card',true)],{type:'image/svg+xml;charset=utf-8'})
+ const blob=new Blob([pieceArt(o,i,'card',true)],{type:'image/svg+xml;charset=utf-8'})
  downloadFile(blob,'Loopberry-'+labels[i].replace(' ','-')+'.svg')
 }
 const modal=$('#modal')
 function downloadMenu(){
  modal.innerHTML='<div class="between"><h2>Export</h2>'+btn('close','x','Close')+'</div>'+
- '<button id="export-design" class="upload">'+icons['file-down']+'Export design <small>.loopberry.json</small></button><h3>Download SVG</h3>'+cards.map((o,i)=>`<button style="width:100%;justify-content:space-between;margin-top:12px;gap:25px" data-file="${i}">${names[i]} <small>${dims(o)}</small>${icons.download}</button>`).join('')
+ '<button id="export-design" class="upload">'+icons['file-down']+'Export design <small>.loopberry.json</small></button><h3>Download SVG</h3>'+chosenIndices().map(i=>`<button style="width:100%;justify-content:space-between;margin-top:12px;gap:25px" data-file="${i}">${names[i]} <small>${dims(footprint(cards[i],i))}</small>${icons.download}</button>`).join('')
  modal.showModal()
 }
 
@@ -2705,7 +3342,9 @@ function sheetMenu(){
  grid(2,field('Paper size','<select data-p="paper">'+options(paperList,jobs.paper)+'</select>')+
  field('Orientation','<select data-p="orientation">'+options(orientationList,jobs.orientation)+'</select>'))+
  grid(2,field('Margin (mm)',number('margin',0,40,jobs.margin))+field('Gap (mm)',number('gap',2,40,jobs.gap)))+
- '<h3>Copies</h3>'+grid(3,labels.map((t,i)=>field(t,number(i,0,50,jobs.qty[i]))).join(''))+
+ '<div class="between copies-title"><h3>Items to print</h3><small>Copies</small></div>'+
+ '<div id="print-items">'+labels.map((t,i)=>'<div class="print-item"><label class="switch"><input type="checkbox" data-print-include="'+i+'" '+(included[i]?'checked':'')+'>'+t+'</label>'+number(i,0,50,jobs.qty[i]).replace('<input','<input aria-label="'+t+' copies" '+(included[i]?'':'disabled'))+'</div>').join('')+'</div>'+
+ '<div class="net-key" id="print-key"><span>Cut</span><span>Fold</span><span>Glue</span></div>'+
  '<div class="print-options">'+option('marks','Crop marks')+'</div>'+
  '<button id="auto-arrange" aria-pressed="'+jobs.arrange+'" aria-describedby="arrange-tip">'+icons['layout-grid']+'Auto arrange'+icons.check+'</button>'+
  '<div id="turn-option">'+option('turns','Allow 90° turns')+'</div>'+
@@ -2716,6 +3355,15 @@ function sheetMenu(){
 }
 modal.addEventListener('input',e=>{
  const el=e.target,k=el.dataset.p
+ if(el.dataset.printInclude!==undefined){
+  const i=+el.dataset.printInclude
+  if(!setIncluded(i,el.checked,true))el.checked=true
+  const qty=$('#settings [data-p="'+i+'"]')
+  qty.disabled=!included[i]
+  qty.value=jobs.qty[i]
+  layout()
+  return
+ }
  if(k===undefined)return
  if(el.validity.valid){
   if(/^\d$/.test(k))jobs.qty[k]=+el.value
@@ -2730,7 +3378,9 @@ function layout(){
  $('#auto-arrange').setAttribute('aria-pressed',jobs.arrange)
  $('#turn-option').hidden=!jobs.arrange
  const invalid=$('#settings input:invalid')
- const {pages,count,saved,turned,tooLarge,canTurn}=invalid?{}:planSheets(cards,jobs,W,H)
+ const qty=jobs.qty.map((n,i)=>included[i]?n:0)
+ $('#print-key').hidden=!qty[3]
+ const {pages,count,saved,turned,tooLarge,canTurn}=invalid?{}:planSheets(cards.map(footprint),{...jobs,qty},W,H)
  let error=''
  if(invalid)error='Enter a whole number from '+invalid.min+' to '+invalid.max+'.'
  else if(!count)error='Add at least one copy.'
@@ -2751,8 +3401,8 @@ function layout(){
   return `<svg style="position:absolute;inset:0;overflow:visible" viewBox="0 0 ${dx} ${dy}">${rep(4,j=>group(j%2?dx:0,j<2?0:dy,1,line('M0 '+(j<2?-2:2)+' V'+(j<2?-l:l)+' M'+(j%2?2:-2)+' 0 H'+(j%2?l:-l),'#888',1)))}</svg>`
  }
  const html=real=>pages.map(list=>`<div class="sheet" style="${real?'width:'+W+'mm;height:'+H+'mm':'width:100%;aspect-ratio:'+W+'/'+H}">`+list.map(({x,y,i,n,turned})=>{
-  const o=cards[i],[w,h]=turned?[o.h,o.w]:[o.w,o.h]
-  return `<div class="copy ${jobs.marks?'trim':''}" data-card="${i}" style="left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%">${art(o,i,(real?'p':'v')+n,false,turned)}${crop(w,h)}</div>`
+  const o=cards[i],flat=footprint(o,i),[w,h]=turned?[flat.h,flat.w]:[flat.w,flat.h]
+  return `<div class="copy ${jobs.marks?'trim':''}" data-card="${i}" style="left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%">${pieceArt(o,i,(real?'p':'v')+n,false,turned)}${i===3?'':crop(w,h)}</div>`
  }).join('')+'</div>').join('')
  const sheets=n=>n+' sheet'+(n===1?'':'s')
  status.innerHTML='<strong>'+sheets(pages.length)+' · '+count+' piece'+(count===1?'':'s')+'</strong>'+
@@ -2767,7 +3417,7 @@ function magnify(z){
  zoom=Math.min(2.5,Math.max(.5,z));board()
  const sc=$('#scroll')
  sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2
- if(zoom<=1)sc.scrollTop=0
+ if(zoom<=1){sc.scrollTop=0;bringIntoView()}
  else $('.selected').scrollIntoView({block:'nearest',inline:'nearest'})
 }
 let drag=null
@@ -2832,8 +3482,14 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button,[data-index]')
  if(!b)return
  const {index,set,value,file}=b.dataset
- if(index!==undefined)return +index===active?null:selectCard(+index)
+ if(index!==undefined)return +index===active?bringIntoView():selectCard(+index)
  if(file!==undefined){download(cards[file],+file);modal.close();return}
+ if(b.dataset.orient){
+  const o=c(),horizontal=b.dataset.orient==='Horizontal'
+  if(o.w===o.h){toast('A square has equal sides. Change one dimension to switch orientation.');return}
+  if(horizontal!==(o.w>o.h)){record();[o.w,o.h]=[o.h,o.w];render();bringIntoView()}
+  return
+ }
  if(b.dataset.fix)return toggleLock(b.dataset.fix,b.closest('#inspector,#form'))
  if(b.dataset.stamp)return addExtra(b.dataset.stamp)
  if(set)return edit(set,['pose','look','theme'].includes(set)?+value:value)
@@ -2844,8 +3500,11 @@ document.addEventListener('click',e=>{
   if(c().layerTints)delete c().layerTints.ball
   render()
   break
+ case 'fold-guide':showFoldGuide();break
  case 'random-style':randomStyle();break
  case 'add-box':addBox();break
+ case 'assets':openAssets();break
+ case 'replace-image':openAssets(c().extras[selectedExtra]);break
  case 'layers':inspect(typeof inspector==='string'?null:'layers');break
  case 'jump-poses':{
   inspect(null)
@@ -2859,7 +3518,11 @@ document.addEventListener('click',e=>{
  case 'delete-extra':deleteExtra();break
  case 'undo':historyMove(past,future);break
  case 'redo':historyMove(future,past);break
- case 'restore':case 'reset':record();inspector=null;cards[active]=structuredClone(defaults[active]);render(true);break
+ case 'restore':case 'reset':
+  record();inspector=null;cards[active]=structuredClone(defaults[active])
+  if(active<2&&widthsLinked)c().w=cards[1-active].w
+  render(true);bringIntoView();break
+ case 'envelope-view':foldedView=!foldedView;board();bringIntoView();break
  case 'in':magnify(zoom+.1);break
  case 'out':magnify(zoom-.1);break
  case 'percent':case 'fit':magnify(1);break
@@ -2899,6 +3562,7 @@ document.addEventListener('keydown',e=>{
 })
 window.addEventListener('resize',board)
 bindTextTools()
+bindAssetDrop()
 bindMessages()
 recoverDraft()
 initHome()

@@ -115,7 +115,7 @@ function shuffleCard(card,index,style){
  preserveLockedArt(card,index)
  if(!fixed('accent'))card.accent=style.accent
  if(!fixed('ink'))card.ink=style.ink
- if(!fixed('paper'))card.paper=tint(style.paper,matched ? .25 : [0,.69,.32][index])
+ if(!fixed('paper'))card.paper=tint(style.paper,matched ? .25 : [0,.69,.32,.32][index])
  if(!fixed('pattern'))card.pattern=style.pattern
  if(!fixed('border'))card.border=border
  if(!fixed('title'))card.font=heading
@@ -131,7 +131,7 @@ function shuffleCard(card,index,style){
  // Keep text, item positions, dimensions and holes unchanged. If the outline
  // changes, avoid clipping custom artwork or shifting a locked preset.
  const contentLocked=Object.keys(presetLabels[index]).some(fixed)
- if(!fixed('shape')){
+ if(index!==3&&!fixed('shape')){
   const plain=['Rounded','Square']
   const custom=card.extras?.length||card.boxes?.length||card.moves
   const options=contentLocked||custom||card.holes||index===0
@@ -147,7 +147,7 @@ function shuffleCard(card,index,style){
    card.pose=pick(makerPoses.map((_,i)=>i).filter(p=>p!==card.pose&&(!fixedYarn||p>1)))
   }
  }
- for(const item of card.extras||[])if(!item.locked&&!fixed('accent')){
+ for(const item of card.extras||[])if(!isImage(item)&&!item.locked&&!fixed('accent')){
   const base=stickers[item.type].color
   item.color=blendAccent(base,card.accent)
  }

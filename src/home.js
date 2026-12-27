@@ -105,12 +105,12 @@ const homeTemplates=[
  ])
 ]
 const onHome=()=>document.body.classList.contains('at-home')
-const hasDraft=()=>!!lastDraft||snap()!==JSON.stringify({cards:defaults,linked:true,unit:'mm',jobs:defaultJobs})||!!past.length
+const hasDraft=()=>!!lastDraft||snap()!==JSON.stringify({cards:defaults,linked:true,widthsLinked:true,unit:'mm',jobs:defaultJobs,included:defaultItems,assets:[]})||!!past.length
 let homeFilter=-1
 function templateSet(index){
  const {theme,accent,ink,paper,knit,pose,look,pattern,shape,font,initial,motifName,details,credit=0,thanks=0}=homeTemplates[index]
  const [hello,headline,message]=thankYouMessages[thanks]
- return defaults.map((d,i)=>{
+ return defaults.slice(0,3).map((d,i)=>{
   const item={...d,theme,accent,ink,initial,paper:tint(paper,[0,.65,.36][i]),pattern:i===2?'Plain':pattern}
   if(motifName)item[themeCatalog[theme].key]=motifName
   if(details)item.detailKinds=Object.fromEntries(detailLabels[i].map((_,j)=>['detail'+j,details[j%details.length]]))
@@ -121,7 +121,7 @@ function templateSet(index){
  })
 }
 function homeSet(set,id){
- return '<span class="set-art" aria-hidden="true">'+set.map((card,i)=>
+ return '<span class="set-art" aria-hidden="true">'+set.slice(0,3).map((card,i)=>
   '<span class="mini-piece piece-no-'+i+'">'+art(card,i,id+'-'+i)+'</span>'
  ).join('')+'</span>'
 }
@@ -208,7 +208,7 @@ function previewTemplate(index){
   '<p>'+(hasDraft()?'Your current design will stay in My designs.':'Customize all three pieces in the studio.')+'</p>'+
   '<div class="between">'+btn('cancel-template','x','Cancel','','Cancel')+btn('apply-template','pencil','Use template','primary','Use template')+'</div></div>'
  $('#cancel-template').onclick=()=>modal.close()
- $('#apply-template').onclick=()=>restoreDesign({cards:set,linked:true,unit,jobs:structuredClone(jobs)},true)
+ $('#apply-template').onclick=()=>restoreDesign({cards:set,linked:true,unit,jobs:structuredClone(jobs),included:[...defaultItems]},true)
  modal.showModal()
 }
 function homeRoute(){
@@ -219,7 +219,7 @@ function homeRoute(){
  if(editor){
   render(true)
   window.scrollTo(0,0)
-  if(zoom>1)$('#board .selected').scrollIntoView({block:'nearest',inline:'nearest'})
+  bringIntoView()
  }else{
   paintHome()
   const section=location.hash==='#templates'?'templates':'home'

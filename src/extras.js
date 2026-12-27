@@ -63,14 +63,23 @@ const stickers={
 }
 const maxExtras=64
 const extraLimits={size:[4,42],angle:[-180,180],x:[-48,48],y:[-48,48]}
+const imageLimits={...extraLimits,size:[3,200],opacity:[1,100]}
+const limitsFor=item=>isImage(item)?imageLimits:extraLimits
 let selectedExtra=-1
 function readExtras(list){
  expectValue(Array.isArray(list)&&list.length<=maxExtras)
  return list.map(item=>{
-  expectValue(object(item)&&typeof item.type==='string'&&Object.hasOwn(stickers,item.type))
-  expectValue(typeof item.color==='string'&&/^#[a-f0-9]{6}$/i.test(item.color))
-  const clean={type:item.type,color:item.color}
-  for(const [key,limits] of Object.entries(extraLimits)){
+  expectValue(object(item)&&typeof item.type==='string')
+  const clean={type:item.type}
+  if(isImage(item)){
+   expectValue(whole(item.assetId,1,1000000))
+   clean.assetId=item.assetId
+  }else{
+   expectValue(Object.hasOwn(stickers,item.type))
+   expectValue(typeof item.color==='string'&&/^#[a-f0-9]{6}$/i.test(item.color))
+   clean.color=item.color
+  }
+  for(const [key,limits] of Object.entries(limitsFor(item))){
    expectValue(whole(item[key],...limits))
    clean[key]=item[key]
   }
@@ -78,12 +87,13 @@ function readExtras(list){
   return clean
  })
 }
-function drawExtras(card,w,h,interactive){
+function drawExtras(card,w,h,interactive,assets){
  return (card.extras||[]).map((item,index)=>{
   const size=Math.min(w,h)*item.size/100
-  const body=group(0,0,size/100,stickers[item.type].draw(item.color),item.angle)
-  const l=size*.58
-  const handle=interactive?`<rect x="${-l}" y="${-l}" width="${l*2}" height="${l*2}" rx="${l*.2}" fill="transparent" vector-effect="non-scaling-stroke"/>`:''
+  const body=group(0,0,size/100,drawing(item,assets),item.angle)
+  const ratio=isImage(item)?assetFor(item,assets).ratio:1
+  const dx=size*(.5*Math.min(1,ratio)+.08),dy=size*(.5*Math.min(1,1/ratio)+.08)
+  const handle=interactive?`<rect x="${-dx}" y="${-dy}" width="${dx*2}" height="${dy*2}" rx="${Math.min(dx,dy)*.2}" transform="rotate(${item.angle})" fill="transparent" vector-effect="non-scaling-stroke"/>`:''
   return `<g data-extra="${index}" transform="translate(${w*item.x/100} ${h*item.y/100})">${handle}${body}</g>`
  }).join('')
 }
@@ -102,15 +112,16 @@ function extraInspector(){
  $('#extra-count').textContent=list.length?list.length+' / '+maxExtras:''
  if(!list.length){selectedExtra=-1;panel.replaceChildren();return}
  const item=list[selectedExtra]
- const opts=list.map((o,i)=>`<option value="${i}" ${i===selectedExtra?'selected':''}>${i+1}. ${o.type}</option>`).join('')
+ const opts=list.map((o,i)=>`<option value="${i}" ${i===selectedExtra?'selected':''}>${i+1}. ${esc(assetName(o))}</option>`).join('')
  const bar='<div class="row extra-row"><select aria-label="Choose decoration" id="choose-extra"><option value="-1">Select decoration</option>'+opts+'</select>'
  if(!item){panel.innerHTML=bar+'</div>';return}
- const range=(key,name,suffix='%')=>field(name,`<input type="range" data-extra-field="${key}" min="${extraLimits[key][0]}" max="${extraLimits[key][1]}" value="${item[key]}">`,counter('extra-'+key,item[key]+suffix))
+ const range=(key,name,suffix='%')=>field(name,`<input type="range" data-extra-field="${key}" min="${limitsFor(item)[key][0]}" max="${limitsFor(item)[key][1]}" value="${item[key]}">`,counter('extra-'+key,item[key]+suffix))
  panel.innerHTML=bar+
-  `<label class="picker" title="Decoration colour"><span class="chip" style="background:${item.color}"></span><input aria-label="Decoration colour" type="color" data-extra-field="color" value="${item.color}"></label>`+
+  (isImage(item)?btn('replace-image','refresh-cw','Replace image'):`<label class="picker" title="Decoration colour"><span class="chip" style="background:${item.color}"></span><input aria-label="Decoration colour" type="color" data-extra-field="color" value="${item.color}"></label>`)+
   lockButton('extra-'+selectedExtra,item.type)+btn('copy-extra','copy-plus','Duplicate decoration')+btn('delete-extra','trash-2','Delete decoration')+'</div>'+
   grid(2,range('size','Size')+range('angle','Angle','&deg;'))+
-  grid(2,range('x','Horizontal')+range('y','Vertical'))
+  grid(2,range('x','Horizontal')+range('y','Vertical'))+
+  (isImage(item)?range('opacity','Opacity')+'<small class="image-tip">Drag the image on your design to position it.</small>':'')
 }
 function showExtras(focusSelection=false){
  const panel=$('#extras'),scroller=$('#form')
@@ -126,7 +137,7 @@ function chooseExtra(index,show=true){
  if(show)showExtras(index>=0)
 }
 function findSpot(size){
- const picture=$('.selected .art>svg')
+ const picture=$('.selected [data-face="front"]')||$('.selected .art>svg')
  const box=picture.getBoundingClientRect()
  const radius=Math.min(box.width,box.height)*size/200
  const {w,h}=c()
@@ -159,6 +170,13 @@ function findSpot(size){
 }
 function addExtra(type,source){
  if(c().extras?.length>=maxExtras){toast('This card has 64 extra decorations. Remove one to add another.');return}
+ if(type==='Image'){
+  const [x,y]=findSpot(source.size)
+  record()
+  c().extras.push({...source,x,y})
+  selectedExtra=c().extras.length-1
+  board();chooseExtra(selectedExtra);return
+ }
  const size=source?.size??stickers[type].size??(active===0?15:11)
  const [x,y]=findSpot(size)
  record()

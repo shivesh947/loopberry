@@ -345,7 +345,7 @@ function paperPrint(card,id,w,h){
  const opacity=type==='Gingham'?.115:type==='Stripes'?.14:.22
  return `<defs><pattern id="${id}-print" width="${tile}" height="${tile}" patternUnits="userSpaceOnUse" viewBox="0 0 100 100"><g fill-opacity="${opacity}" stroke-opacity="${opacity}">${pattern}</g></pattern></defs><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="url(#${id}-print)" pointer-events="none"/>`
 }
-function art(c,i,id='art'+i,embed=false,turned=false){
+function art(c,i,id='art'+i,embed=false,turned=false,assets=uploadedAssets){
  let w=c.w*10,h=c.h*10,b=Math.min(w,h),a=c.accent,p=c.paper,k=c.ink,round=['Oval','Scallop','Heart'].includes(c.shape),ratio=round?.78:1
  let serial=0,detailIndex=0
  const movable=(name,body,part=name)=>{
@@ -385,7 +385,15 @@ function art(c,i,id='art'+i,embed=false,turned=false){
  const holeY=i===2?topAtCentre+b*.017+radiusWithStroke:
   h*({Oval:-.355,Scallop:-.354,Heart:-.385}[c.shape]??-.407)
  if(c.holes)for(const x of i===2?[0]:[-.21,.21])content+=circle(x*w,holeY,punchRadius,'white',`data-punch="true" stroke="${tint(p,-.24)}" stroke-width="2"`)
- if(i===0){
+ if(i===3){
+  const bodyFont=Math.min(.2*b,.154*w,.182*h*100/c.size)
+  if(c.ball)add(-.029,-.302,.151,yarnMark(id,thread),0,'ball')
+  content+=label(c.title,0,-.063,bodyFont,w*.76)+label(c.sub,0,.153,b*.059,w*.67,'Fredoka',k,'sub')
+  if(c.icon)add(0,.325,.146,layerMotif(c),0,'theme')
+  dec(-.342,-.31,.09,flower('#fffaf2'));dec(.342,.30,.09,flower('#ffbf49'))
+  dec(-.30,.245,.09,shine);dec(.30,-.245,.09,shine)
+  dec(.24,-.314,.067,heart,14);dec(-.24,.318,.067,heart,-14)
+ }else if(i===0){
  let dx=.357*ratio
  if(c.ball)add(-dx,-.015,Math.min(.44,.127*w/b)*ratio,yarnMark(id,c.logoColor||thread),0,'ball')
  if(c.icon)add(dx,0,.48*ratio,layerMotif(c),10,'theme')
@@ -424,7 +432,7 @@ function art(c,i,id='art'+i,embed=false,turned=false){
  content+=label(c.hello,0,-.132,b*.061,w*.38,'Fredoka',k,'hello')+label(c.title,0,-.002,b*.148,w*.585*q)+label(c.sub,0,.145,b*.061,w*.55*q,'Fredoka',k,'sub')
  if(c.ball){content+=movable('ball',group(0,h*.277,b/600,line('M-105 4 Q-76 -18 -51 0 T0 0 T52 0 T105 4',thread,4)));add(0,.267,.116,yarn(thread,id),0,'ball')}
  }
- content+=drawExtras(c,w,h,id==='art'+i)+drawBoxes(c,w,h,id==='art'+i)
+ content+=drawExtras(c,w,h,id==='art'+i,assets)+drawBoxes(c,w,h,id==='art'+i)
  const shape=outline(c.shape,w,h)
  const [vw,vh]=turned?[h,w]:[w,h]
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" width="${vw/10}mm" height="${vh/10}mm" stroke-linejoin="round" stroke-linecap="round">${embed?'<style>'+document.querySelector('#fonts').textContent+'</style>':''}<g transform="translate(${vw/2} ${vh/2})${turned?' rotate(90)':''}"><clipPath id="${id}"><path d="${shape}"/></clipPath>${path(shape,p,tint(p,-.1),1.7)}<g clip-path="url(#${id})">${paperPrint(c,id,w,h)}${c.border?path(outline(c.shape,w,h,b*.043),'none',layerTint(c,'border',a),b*.006,'stroke-dasharray="'+b*.018+' '+b*.017+'"'):''}${content}</g></g></svg>`

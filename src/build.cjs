@@ -10,6 +10,6 @@ for(const [family,weight] of faces){
  const data=fs.readFileSync(path.join(__dirname,'assets',family+'.woff2')).toString('base64')
  fonts+='@font-face{font-family:'+family+';src:url(data:font/woff2;base64,'+data+') format("woff2");font-weight:'+(weight==='wght'?'200 1000':'normal')+';}'
 }
-let html=read('page.html.in').replace('/*home-css*/',()=>read('home.css')).replace('/*fonts*/',()=>fonts).replace('/*icons*/',()=>JSON.stringify(icons)).replace('/*art*/',()=>read('art.js').replace('/*charms*/',()=>read('charms.js'))).replace('/*editor*/',()=>read('messages.js')+'\n'+read('text-boxes.js')+'\n'+read('extras.js')+'\n'+read('locks.js')+'\n'+read('designs.js')+'\n'+read('print-layout.js')+'\n'+read('home.js')+'\n'+read('editor.js')).replace('<!--license-->',()=>'<!--'+licenses.replaceAll('--','- -')+'-->')
+let html=read('page.html.in').replace('/*home-css*/',()=>read('home.css')+'\n'+read('envelope.css')).replace('/*fonts*/',()=>fonts).replace('/*icons*/',()=>JSON.stringify(icons)).replace('/*art*/',()=>read('art.js').replace('/*charms*/',()=>read('charms.js'))).replace('/*editor*/',()=>read('messages.js')+'\n'+read('text-boxes.js')+'\n'+read('uploads.js')+'\n'+read('extras.js')+'\n'+read('locks.js')+'\n'+read('envelope.js')+'\n'+read('designs.js')+'\n'+read('print-layout.js')+'\n'+read('home.js')+'\n'+read('editor.js')).replace('<!--license-->',()=>'<!--'+licenses.replaceAll('--','- -')+'-->')
 fs.writeFileSync(path.join(__dirname,'..','index.html'),html)
 
